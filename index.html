@@ -6,7 +6,7 @@
 <title>曲线森林普拉提·私教云｜全国连锁一体化系统</title>
 <meta name="description" content="曲线森林普拉提·私教云：全国连锁普拉提一体化数字系统，涵盖私教购卡、智能约房防撞、卡项管理、财务审核、教学积分与会员成长。" />
 <meta property="og:title" content="曲线森林普拉提·私教云" />
-<meta property="og:description" content="私教购卡、法律级手写电子合同、独立卡项管理、自动核销防撞约课、转介绍裂变与AI体态初评全闭环。" />
+<meta property="og:description" content="私教购卡、法律级手写电子合同、独立卡项管理、智能约课核销、好友邀请礼遇与AI体态初评全闭环。" />
 <meta property="og:image" content="./logo-badge.png" />
 <link rel="icon" href="./logo-badge.png" />
 <style>
@@ -230,7 +230,7 @@
     border-left: 3px solid var(--gold); padding: 6px 9px; border-radius: 0 8px 8px 0; margin-top: 6px;
   }
 
-  /* 瑞幸式转介绍裂变卡 + 体验会员卡 + AI体态初评 + 排行榜置底自己 */
+  /* 好友邀请礼遇卡 + 体验会员卡 + AI体态初评 + 排行榜置底自己 */
   .ref-hero-card {
     background: linear-gradient(135deg, #C80A0E 0%, #96070A 58%, #1B1A19 100%);
     color: #fff; border-radius: 16px; padding: 15px 14px; margin-bottom: 12px;
@@ -502,9 +502,9 @@
 
 <script>
 // ============================================================
-// 1. 曲线森林普拉提·私教云 数据模型 (v3.0 评审全量优化版)
+// 1. 曲线森林普拉提·私教云 数据模型 (v3.1 新人无码注册 · 潜客线索池 · 品牌合规净化)
 // ============================================================
-const STORE_KEY = 'quxiansenlin_cloud_v3_0';
+const STORE_KEY = 'quxiansenlin_cloud_v3_1';
 const TODAY_STR = new Date().toISOString().slice(0, 10);
 const TODAY_CN = (() => { const d = new Date(); return `${d.getMonth()+1}月${d.getDate()}日`; })();
 const NOW_TS = () => { const d = new Date(); return `${d.toISOString().slice(0,10)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
@@ -844,11 +844,24 @@ const INITIAL_DB = {
     { id: 'rw3', name: '曲线森林品牌托特包 1 个', pts: 500, desc: '红黑轻奢帆布款，客服核对发放' },
     { id: 'rw4', name: '1V1 认证私教课 1 节', pts: 800, desc: '客服核实后直接为您安排专属课时' }
   ],
+  crmWebhook: {
+    enabled: false,
+    systemName: '外部潜客系统 / 企业微信 / 客户无忧 CRM',
+    url: ''
+  },
+  leads: [
+    {
+      id: 'ld1', memberId: 'm4', name: '赵小暖', phone: '13800019988', brand: '曲线森林',
+      registeredAt: TODAY_STR + ' 14:25', source: '新人自主注册（后补填邀请码）',
+      inviteCode: 'QXSL-6621', inviterName: '王诗涵', status: '待客服联系',
+      syncStatus: '待配置外部推送', followNote: '新注册体验会员，建议客服尽快电话/微信联系安排首次到店体验'
+    }
+  ],
   roomLocks: [
     { id: 'lk1', venueId: 'v1', roomId: 'r3', date: TODAY_STR, startMin: 14*60, endMin: 17*60, reason: '设备维修', note: '凯迪拉克弹簧保养' }
   ],
   opLogs: [
-    { time: '09:00', op: '总部超管', action: '系统初始化', detail: '曲线森林普拉提·私教云 v3.0（含卡项管理/简约会员/自动核销/转介绍裂变/体态初评）已就绪' }
+    { time: '09:00', op: '总部超管', action: '系统初始化', detail: '曲线森林普拉提·私教云一体化系统已就绪' }
   ],
   venues: [
     { id: 'v1', city: '南京', name: '中海国际店', rooms: [
@@ -1084,9 +1097,10 @@ function loadDB() {
 }
 function saveDB() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {} }
 function resetDB() {
-  if (!confirm('确定恢复为初始演示数据吗？')) return;
-  db = JSON.parse(JSON.stringify(INITIAL_DB));
-  saveDB(); render(); showToast('已恢复初始演示数据');
+  openConfirmModal('恢复初始演示数据', '确定清空本地测试改动并恢复为初始演示数据吗？', () => {
+    db = JSON.parse(JSON.stringify(INITIAL_DB));
+    saveDB(); render(); showToast('已恢复初始演示数据');
+  });
 }
 
 let sess = {
@@ -1100,8 +1114,10 @@ let sess = {
   orderFilter: 'ALL',
   cardSearch: '',
   cardStatusFilter: 'ALL',
+  adminMemSub: 'leads', // leads(新人潜客线索) | list(在册会员档案)
   adminMemSearch: '',
   adminMemTypeFilter: 'ALL',
+  leadStatusFilter: 'ALL',
   settingSub: 'contract', // contract | products | membercfg | perms | meta | venues | export
   memberScope: 'mine',    // 团队长客户区分：'mine'(自己直属) | 'sub'(组员旗下) | 'all'(团队全部)
   memberActiveFilter: 'ALL',
@@ -1143,6 +1159,18 @@ function openModal(title, html) {
   document.getElementById('commonModalTitle').textContent = title;
   document.getElementById('commonModalBody').innerHTML = html;
   document.getElementById('commonModal').classList.add('show');
+}
+// 通用页内确认弹窗（替代浏览器原生 window.confirm，彻底解决微信/嵌入页点击无反应的问题！）
+let _pendingConfirmFn = null;
+function openConfirmModal(title, desc, onOk, okText = '确认执行') {
+  _pendingConfirmFn = onOk;
+  openModal(title, `
+    <div style="font-size:13px;color:var(--black);line-height:1.7;background:var(--paper);padding:12px;border-radius:12px;border:1px solid var(--border);margin-bottom:14px;">${desc}</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost btn-block" onclick="closeModal('commonModal')">取消</button>
+      <button class="btn btn-red btn-block" onclick="closeModal('commonModal');if(_pendingConfirmFn){const fn=_pendingConfirmFn;_pendingConfirmFn=null;fn();}">${okText}</button>
+    </div>
+  `);
 }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function toggleWide() { document.getElementById('appShell').classList.toggle('wide-mode'); }
@@ -1242,10 +1270,12 @@ function settleBookingCheckin(b, isAuto = false) {
       m.pointHistory.unshift({ date: TODAY_STR, delta: +bonus, reason: '🏆 累计上课满 100 节里程碑', note: '自律达人专属加赠' });
     }
 
-    // 体验会员首次到店核销 → 核销体验卡 + 自动给推荐人发转介绍积分（防薅羊毛闭环！）
+    // 体验会员首次到店核销 → 核销体验卡 + 自动给推荐人发放专属积分礼遇
     if (m.trialCard && !m.trialCard.used) {
       m.trialCard.used = true;
     }
+    const lead = (db.leads || []).find(l => l.memberId === m.id || l.phone === m.phone);
+    if (lead && lead.status === '待客服联系') lead.status = '已到店体验';
     if (m.referredBy && !m.referralRewarded) {
       m.referralRewarded = true;
       const refM = db.members.find(x => x.id === m.referredBy);
@@ -1253,7 +1283,7 @@ function settleBookingCheckin(b, isAuto = false) {
         const rPts = Number(rules.referralVerified) || 300;
         refM.points = (refM.points || 0) + rPts;
         if (!refM.pointHistory) refM.pointHistory = [];
-        refM.pointHistory.unshift({ date: TODAY_STR, delta: +rPts, reason: '🤝 转介绍好友到店核销', note: `受邀好友「${m.name}」已到店完成体验课` });
+        refM.pointHistory.unshift({ date: TODAY_STR, delta: +rPts, reason: '🤝 好友邀请礼遇积分', note: `好友「${m.name}」已完成首次到店体验` });
       }
     }
   }
@@ -1287,7 +1317,7 @@ const END_TABS = {
   admin: [
     { id: 'orders',   icon: '📋', label: '订单审核' },
     { id: 'cards',    icon: '💳', label: '卡项管理' },
-    { id: 'members',  icon: '👥', label: '会员管理' },
+    { id: 'members',  icon: '🧲', label: '潜客会员' },
     { id: 'teachers', icon: '🧘‍♀️', label: '老师积分' },
     { id: 'booking',  icon: '📅', label: '全局约课' },
     { id: 'settings', icon: '⚙️', label: '超管设置' }
@@ -1390,13 +1420,13 @@ function renderLogin() {
           <div class="form-group" style="margin-bottom:16px;"><label class="form-label">登录密码</label><input type="password" class="form-control" id="inPwd" placeholder="请输入登录密码" onkeydown="if(event.key==='Enter')submitLogin()" /></div>
           <button class="btn btn-red btn-block" style="padding:12px;font-size:15px;border-radius:12px;box-shadow:0 6px 18px rgba(200,10,14,0.28);" onclick="submitLogin()">立即登录</button>
 
-          <!-- 新人自主注册 + 邀请码裂变入口 -->
-          <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#FCEBEC,#FFF8F5);border:1px dashed rgba(200,10,14,0.45);display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" onclick="openTrialRegisterModal('')">
+          <!-- 新人无门槛注册入口（注册期无需邀请码，注册后再填码领体验课） -->
+          <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#FCEBEC,#FFF8F5);border:1px dashed rgba(200,10,14,0.45);display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" onclick="openTrialRegisterModal()">
             <div>
-              <div style="font-size:12px;font-weight:800;color:var(--red);">🎁 新人注册 · 免费领 1 节 1V1 体验课</div>
-              <div style="font-size:10px;color:var(--gray);margin-top:2px;">问问身边的曲线森林会员朋友要邀请码，立享专属体验资格</div>
+              <div style="font-size:12px;font-weight:800;color:var(--red);">✨ 新人免费注册 · 加入曲线森林</div>
+              <div style="font-size:10px;color:var(--gray);margin-top:2px;">10秒极速注册，立即开启 AI 体态初评与专属体验礼遇</div>
             </div>
-            <span class="badge b-red" style="white-space:nowrap;">去领取 ›</span>
+            <span class="badge b-red" style="white-space:nowrap;">立即注册 ›</span>
           </div>
 
           <div class="login-trust-row">
@@ -1495,7 +1525,7 @@ function renderTopbar() {
         </div>
         <button class="top-pill" onclick="logout()">退出</button>
       </div>
-      <!-- 80% 透明原则：不显示剩余卡次，展示累计上课与活跃成就 -->
+      <!-- 展示累计上课与活跃成就 -->
       <div class="kpi-4">
         <div class="kpi-dark"><div class="kpi-dark-num">${m.totalClasses||0}</div><div class="kpi-dark-lbl">累计上课(节)</div></div>
         <div class="kpi-dark"><div class="kpi-dark-num">${m.monthBookings||0}</div><div class="kpi-dark-lbl">本月约课</div></div>
@@ -1508,10 +1538,13 @@ function renderTopbar() {
 function renderTabbar() {
   const tabs = END_TABS[sess.end];
   const pendingOrders = db.orders.filter(o => o.status === 'pending').length;
+  const pendingLeads = (db.leads || []).filter(l => l.status === '待客服联系').length;
   return `
     <nav class="tabbar" style="grid-template-columns:repeat(${tabs.length},1fr);">
       ${tabs.map(t => {
-        let dot = (sess.end === 'admin' && t.id === 'orders' && pendingOrders > 0) ? `<span class="tab-dot">${pendingOrders}</span>` : '';
+        let dot = '';
+        if (sess.end === 'admin' && t.id === 'orders' && pendingOrders > 0) dot = `<span class="tab-dot">${pendingOrders}</span>`;
+        if (sess.end === 'admin' && t.id === 'members' && pendingLeads > 0) dot = `<span class="tab-dot">${pendingLeads}</span>`;
         return `<button class="tab-btn ${sess.tab===t.id?'active':''}" onclick="sess.tab='${t.id}';render()"><span style="font-size:18px;">${t.icon}</span><span>${t.label}</span>${dot}</button>`;
       }).join('')}
     </nav>`;
@@ -1635,8 +1668,66 @@ function renderAdminEnd() {
       </div>`;
   }
 
-  // ★ 新增独立模块 2：👥 简约会员管理（总部管控人-师关系、换老师、录老客、改会员端数据与兑换兑付）
+  // ★ 新增独立模块 2：🧲 潜客系统 & 简约会员管理（新人注册即入潜客池，客服第一时间联系 + 支持对接外部CRM）
   if (sess.tab === 'members') {
+    const sub = sess.adminMemSub || 'leads';
+    const leads = db.leads || [];
+    const waitLeads = leads.filter(l => l.status === '待客服联系').length;
+    const holdCnt = db.members.filter(m => (m.memberType||'持卡会员') === '持卡会员').length;
+    const trialCnt = db.members.filter(m => m.memberType === '体验会员').length;
+
+    const topSub = `
+      <div class="sub-tabs">
+        <button class="sub-tab ${sub==='leads'?'active':''}" onclick="sess.adminMemSub='leads';render()">🧲 新人潜客线索 ${waitLeads?`(待联系 ${waitLeads})`:`(${leads.length})`}</button>
+        <button class="sub-tab ${sub==='list'?'active':''}" onclick="sess.adminMemSub='list';render()">👥 在册会员档案 (${db.members.length})</button>
+      </div>`;
+
+    if (sub === 'leads') {
+      const lf = sess.leadStatusFilter || 'ALL';
+      const flist = leads.filter(l => lf === 'ALL' || l.status === lf);
+      return topSub + `
+        <div class="kpi-3">
+          <div class="stat-box"><div class="stat-num">${waitLeads}</div><div class="stat-lbl">待客服联系潜客</div></div>
+          <div class="stat-box"><div class="stat-num dark">${leads.length}</div><div class="stat-lbl">累计新人线索</div></div>
+          <div class="stat-box"><div class="stat-num" style="font-size:13px;padding-top:4px;">${db.crmWebhook?.enabled?'✅ 已连外部CRM':'📋 本地+导出'}</div><div class="stat-lbl">外部潜客推送状态</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>🧲 新人注册潜客线索池（新客注册后实时进池 · 方便客服第一时间联系）</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" onclick="sess.tab='settings';sess.settingSub='membercfg';render()">🔗 对接外部潜客系统</button>
+              <button class="btn btn-black btn-sm" onclick="exportLeadsCsv()">📥 导出潜客表</button>
+            </div>
+          </div>
+          <div class="sub-tabs">
+            ${[['ALL','全部线索'],['待客服联系','待客服联系'],['已跟进','已跟进'],['已邀约到店','已邀约到店'],['已成交转化','已成交转化']].map(([k,l]) =>
+              `<button class="sub-tab ${lf===k?'active':''}" style="padding:3px 9px;font-size:11px;" onclick="sess.leadStatusFilter='${k}';render()">${l}</button>`
+            ).join('')}
+          </div>
+          <div class="tbl-wrap"><table class="dtbl">
+            <thead><tr><th>潜客姓名 / 手机</th><th>注册时间 / 品牌</th><th>邀请码与推荐人</th><th>体态初评</th><th>外部系统同步</th><th>客服跟进状态 / 备注</th><th>操作</th></tr></thead>
+            <tbody>
+              ${flist.map(l => {
+                const mem = db.members.find(x => x.id === l.memberId || x.phone === l.phone);
+                const stCls = l.status==='待客服联系' ? 'b-red' : (l.status==='已成交转化' ? 'b-green' : 'b-gold');
+                return `
+                  <tr>
+                    <td><b>${l.name}</b><br/><span style="font-size:11px;color:var(--red);font-weight:700;cursor:pointer;" onclick="navigator.clipboard?.writeText('${l.phone}');showToast('📋 已复制手机号：${l.phone}')">${l.phone} 📋</span></td>
+                    <td style="font-size:11px;">${l.registeredAt}<br/><span class="badge b-dark" style="font-size:10px;">${l.brand||'曲线森林'}</span></td>
+                    <td style="font-size:11px;">${l.inviteCode ? `<span class="badge b-gold">${l.inviteCode}</span><br/>推荐：${l.inviterName||'老会员'}` : '<span style="color:var(--muted);">暂未填邀请码</span>'}</td>
+                    <td style="font-size:11px;">${mem?.postureEval ? `<span class="badge b-green">已完成(${mem.postureEval.score}分)</span>` : '<span style="color:var(--muted);">未测算</span>'}</td>
+                    <td style="font-size:11px;"><span class="badge ${l.syncStatus==='已推送外部CRM'?'b-green':'b-gray'}">${l.syncStatus||'待配置'}</span></td>
+                    <td style="font-size:11px;"><span class="badge ${stCls}">${l.status}</span><div style="color:var(--gray);margin-top:2px;max-width:160px;">${l.followNote||'—'}</div></td>
+                    <td>
+                      <button class="btn btn-red btn-sm" style="padding:4px 8px;font-size:11px;" onclick="openLeadFollowModal('${l.id}')">📞 客服跟进</button>
+                    </td>
+                  </tr>`;
+              }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px;">暂无该状态的新人潜客线索</td></tr>'}
+            </tbody>
+          </table></div>
+        </div>`;
+    }
+
     const q = (sess.adminMemSearch || '').trim().toLowerCase();
     const tf = sess.adminMemTypeFilter || 'ALL';
     const list = db.members.filter(m => {
@@ -1644,9 +1735,7 @@ function renderAdminEnd() {
       if (q && !m.name.toLowerCase().includes(q) && !m.phone.includes(q)) return false;
       return true;
     });
-    const holdCnt = db.members.filter(m => (m.memberType||'持卡会员') === '持卡会员').length;
-    const trialCnt = db.members.filter(m => m.memberType === '体验会员').length;
-    return `
+    return topSub + `
       <div class="kpi-3">
         <div class="stat-box"><div class="stat-num">${db.members.length}</div><div class="stat-lbl">全国在册会员</div></div>
         <div class="stat-box"><div class="stat-num dark">${holdCnt}</div><div class="stat-lbl">持卡会员(有合同)</div></div>
@@ -1782,14 +1871,35 @@ function renderAdminSettingsSub(sub) {
           <div><b>6. 老师教学积分加减流水表</b><div style="font-size:11px;color:var(--gray);">含每位老师的全部加扣分时间、分值、活动类型与备注明细</div></div>
           <button class="btn btn-black btn-sm" onclick="exportTeacherPointsCsv()">导出 Excel</button>
         </div>
+        <div class="list-item">
+          <div><b>7. 新人注册潜客线索表（支持导入外部 CRM）</b><div style="font-size:11px;color:var(--gray);">含新客姓名、手机号、注册时间、绑定邀请码/推荐人、跟进状态与备注</div></div>
+          <button class="btn btn-red btn-sm" onclick="exportLeadsCsv()">导出 Excel</button>
+        </div>
       </div>`;
   }
 
   if (sub === 'membercfg') {
     const r = db.memberPointRules || { classCheckin: 50, referralVerified: 300, milestone100: 500, referralCashDesc: '' };
+    const wh = db.crmWebhook || { enabled: false, systemName: '客户无忧 CRM / 企业微信机器人', url: '' };
     return `
+      <div class="card" style="border-left:4px solid var(--red);">
+        <div class="card-title"><span>🔗 外部潜客系统 / CRM 自动推送对接（新客注册秒推）</span><span class="badge ${wh.enabled?'b-green':'b-gray'}">${wh.enabled?'已启用自动推送':'未启用'}</span></div>
+        <div style="font-size:11px;color:var(--gray);margin-bottom:10px;line-height:1.6;">
+          支持对接<b>客户无忧 CRM、企业微信群机器人、飞书/钉钉或自建潜客系统</b>：填入目标系统的 Webhook / API 接收地址后，每当有新人注册，系统将自动把「姓名、手机号、注册时间、品牌、邀请人」实时推送过去，方便客服第一时间跟进。
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">外部系统名称</label><input class="form-control" id="whName" value="${wh.systemName||''}" placeholder="如：客户无忧CRM / 企微客服群" /></div>
+          <div class="form-group"><label class="form-label">推送开关</label><select class="form-control" id="whOn"><option value="1" ${wh.enabled?'selected':''}>✅ 开启自动推送</option><option value="0" ${!wh.enabled?'selected':''}>暂不推送（仅留存本后台）</option></select></div>
+        </div>
+        <div class="form-group"><label class="form-label">Webhook / API 接收地址（正式部署由技术人员填入）</label><input class="form-control" id="whUrl" value="${wh.url||''}" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." /></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-red btn-block" onclick="saveCrmWebhook()">保存外部潜客对接配置</button>
+          <button class="btn btn-ghost" style="white-space:nowrap;" onclick="testCrmWebhook()">⚡ 发测试线索</button>
+        </div>
+      </div>
+
       <div class="card">
-        <div class="card-title"><span>🎯 会员积分算法与转介绍奖励配置（超管可改）</span></div>
+        <div class="card-title"><span>🎯 会员积分算法与好友邀请礼遇配置（超管可改）</span></div>
         <div class="form-row">
           <div class="form-group"><label class="form-label">每核销 1 节课赠送积分</label><input type="number" class="form-control" id="mrClass" value="${r.classCheckin}" /></div>
           <div class="form-group"><label class="form-label">转介绍好友到店核销赠送积分</label><input type="number" class="form-control" id="mrRef" value="${r.referralVerified}" /></div>
@@ -1798,7 +1908,7 @@ function renderAdminSettingsSub(sub) {
           <div class="form-group"><label class="form-label">累计满 100 节里程碑赠送积分</label><input type="number" class="form-control" id="mr100" value="${r.milestone100}" /></div>
           <div class="form-group"><label class="form-label">下课到点自动核销开关</label><select class="form-control" id="mrAuto"><option value="1" ${db.bookingRule?.autoCheckin?'selected':''}>✅ 开启（到点未核销自动累加课时）</option><option value="0" ${!db.bookingRule?.autoCheckin?'selected':''}>关闭（仅手动核销）</option></select></div>
         </div>
-        <div class="form-group"><label class="form-label">转介绍活动奖励文案（支持按节点动态调 100/200/300 元现金政策）</label><input class="form-control" id="mrDesc" value="${r.referralCashDesc}" /></div>
+        <div class="form-group"><label class="form-label">好友邀请活动礼遇文案（可按季度灵活调整）</label><input class="form-control" id="mrDesc" value="${r.referralCashDesc}" /></div>
         <button class="btn btn-red btn-block" onclick="saveMemberRules()">保存会员积分与自动核销配置</button>
       </div>
 
@@ -2056,13 +2166,13 @@ function openCardSessionsModal(cid) {
   const c = db.cards.find(x => x.id === cid); if (!c) return;
   openModal(`± 修改剩余次数 · ${c.memberName}`, `
     <div style="font-size:12px;background:var(--paper);padding:10px;border-radius:10px;margin-bottom:10px;">
-      <b>${c.productName}</b> · 当前剩余 <b style="color:var(--red);">${c.remaining}</b> / ${c.total} 节（如客诉补课可直接加次数，无需另开合同）
+      <b>${c.productName}</b> · 当前剩余 <b style="color:var(--red);">${c.remaining}</b> / ${c.total} 节（用于服务关怀补课或课时微调，调整后即时生效）
     </div>
     <div class="form-row">
       <div class="form-group"><label class="form-label">调整方向</label><select class="form-control" id="csSign"><option value="1">+ 增加次数(补课)</option><option value="-1">- 扣减次数</option></select></div>
       <div class="form-group"><label class="form-label">调整节数</label><input type="number" min="1" class="form-control" id="csNum" value="1" /></div>
     </div>
-    <div class="form-group"><label class="form-label">调整原因 *</label><input class="form-control" id="csNote" value="客诉安抚补赠 1 节课时" /></div>
+    <div class="form-group"><label class="form-label">调整原因 *</label><input class="form-control" id="csNote" value="服务关怀补赠 1 节课时" /></div>
     <button class="btn btn-red btn-block" onclick="submitCardSessions('${c.id}')">确认修改次数</button>
   `);
 }
@@ -2214,6 +2324,68 @@ function saveMemberRules() {
   };
   db.bookingRule.autoCheckin = document.getElementById('mrAuto').value === '1';
   saveDB(); render(); showToast('✅ 会员积分规则与自动核销设置已生效！');
+}
+
+// --- 🧲 潜客系统跟进 + 外部 CRM Webhook 推送 ---
+function openLeadFollowModal(lid) {
+  const l = (db.leads || []).find(x => x.id === lid); if (!l) return;
+  openModal(`📞 客服潜客跟进 · ${l.name}`, `
+    <div style="font-size:12px;background:var(--paper);padding:11px;border-radius:10px;line-height:1.8;margin-bottom:10px;">
+      <div><b>潜客姓名：</b>${l.name} ｜ <b>手机号：</b><b style="color:var(--red);">${l.phone}</b></div>
+      <div><b>注册时间：</b>${l.registeredAt} ｜ <b>归属品牌：</b>${l.brand||'曲线森林'}</div>
+      <div><b>邀请关系：</b>${l.inviteCode ? `邀请码 ${l.inviteCode}（推荐人：${l.inviterName||'老会员'}）` : '自主注册（尚未绑定好友邀请码）'}</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">更新客服跟进状态</label>
+      <select class="form-control" id="lfSt">
+        ${['待客服联系','已跟进','已邀约到店','已到店体验','已成交转化'].map(s => `<option value="${s}" ${s===l.status?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">客服跟进记录 / 意向备注</label><textarea class="form-control" id="lfNote" rows="3" placeholder="例如：已加微信，约本周六上午 10:00 到店体验核心床">${l.followNote||''}</textarea></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" onclick="navigator.clipboard?.writeText('${l.phone}');showToast('📋 已复制手机号')">复制号码</button>
+      <button class="btn btn-red btn-block" onclick="submitLeadFollow('${l.id}')">保存跟进状态</button>
+    </div>
+  `);
+}
+function submitLeadFollow(lid) {
+  const l = (db.leads || []).find(x => x.id === lid); if (!l) return;
+  l.status = document.getElementById('lfSt').value;
+  l.followNote = document.getElementById('lfNote').value.trim();
+  saveDB(); closeModal('commonModal'); render(); showToast(`✅ 「${l.name}」跟进状态已更新为：${l.status}`);
+}
+function saveCrmWebhook() {
+  db.crmWebhook = {
+    systemName: document.getElementById('whName').value.trim() || '外部潜客系统',
+    enabled: document.getElementById('whOn').value === '1',
+    url: document.getElementById('whUrl').value.trim()
+  };
+  saveDB(); render(); showToast('✅ 外部潜客系统推送配置已保存！');
+}
+function pushLeadToExternalCrm(lead) {
+  const wh = db.crmWebhook;
+  if (!wh || !wh.enabled || !wh.url) { lead.syncStatus = '本地潜客池'; return; }
+  lead.syncStatus = '已推送外部CRM';
+  try {
+    fetch(wh.url, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event: 'new_lead', brand: lead.brand, name: lead.name, phone: lead.phone, registeredAt: lead.registeredAt, source: lead.source })
+    }).catch(() => {});
+  } catch {}
+}
+function testCrmWebhook() {
+  const url = document.getElementById('whUrl')?.value.trim();
+  if (!url) return showToast('请先填写外部系统的 Webhook / API 接收地址');
+  try {
+    fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'test_lead', name: '测试潜客', phone: '13800000000', time: NOW_TS() }) }).catch(() => {});
+    showToast('⚡ 已发送一条测试潜客 JSON 数据包至目标地址！');
+  } catch { showToast('测试请求已发出，请在外部系统后台查收'); }
+}
+function exportLeadsCsv() {
+  const header = ['潜客姓名','手机号','注册时间','归属品牌','来源渠道','好友邀请码','推荐人','跟进状态','外部同步状态','客服跟进备注'];
+  const rows = (db.leads || []).map(l => [l.name, l.phone, l.registeredAt, l.brand||'曲线森林', l.source||'', l.inviteCode||'', l.inviterName||'', l.status, l.syncStatus||'', l.followNote||'']);
+  downloadCsv(`曲线森林_新人潜客线索表_${TODAY_STR}.csv`, header, rows);
 }
 function openRedeemItemModal(rid) {
   const rw = rid ? db.redeemCatalog.find(x => x.id === rid) : { name: '', pts: 200, desc: '' };
@@ -3124,7 +3296,7 @@ function checkBookingRuleAndConflict({ venueId, roomId, teacherId, date, startMi
     if (date > tomStr) return `🚫 仅支持预约当天及明天房间（每日 ${rule.nextDayUnlock} 后开放明天），后天及以后暂未开放`;
     if (date === tomStr) {
       const now = new Date(), nowMin = now.getHours()*60 + now.getMinutes();
-      if (nowMin < timeToMin(rule.nextDayUnlock)) return `⏳ 为避免提前抢房，每日 ${rule.nextDayUnlock} 后才开放明天教室预约`;
+      if (nowMin < timeToMin(rule.nextDayUnlock)) return `⏳ 每日 ${rule.nextDayUnlock} 后开放次日教室预约，请稍后再约`;
     }
   }
   if (endMin <= startMin || endMin - startMin < 15) return '⚠️ 结束时间必须晚于开始时间至少 15 分钟';
@@ -3217,7 +3389,7 @@ function openAddBookingModal(vid, rid, sm, editBk = null) {
   const targetTid = editBk ? editBk.teacherId : (sess.end === 'teacher' ? sess.userId : db.teachers[0]?.id);
   const myMems = sess.end === 'teacher' ? db.members.filter(m => m.teacherId === targetTid) : db.members;
   const courseList = (db.courseTypes && db.courseTypes.length) ? db.courseTypes : Object.keys(BOOK_COURSES);
-  openModal(editBk ? '✏️ 修改预约时间' : `预约 ${v.name} 教室（下拉选会员 · 不显余课 · 到点自动核销）`, `
+  openModal(editBk ? '✏️ 修改预约时间' : `预约 ${v.name} 教室`, `
     <div class="form-row">
       <div class="form-group"><label class="form-label">日期</label><input type="date" class="form-control" id="abDate" value="${editBk?editBk.date:sess.selectedDate}" /></div>
       <div class="form-group"><label class="form-label">教室</label><select class="form-control" id="abRoom">${v.rooms.map(rm=>`<option value="${rm.id}" ${rm.id===(editBk?editBk.roomId:rid)?'selected':''}>${rm.name}(可约${rm.cap}组)</option>`).join('')}</select></div>
@@ -3241,7 +3413,7 @@ function openAddBookingModal(vid, rid, sm, editBk = null) {
       </div>
     </div>
     <div class="form-group"><label class="form-label">服务老师</label><select class="form-control" id="abTea" ${sess.end==='teacher'?'disabled':''} onchange="refreshBookingMemberList(this.value)">${db.teachers.map(t=>`<option value="${t.id}" ${t.id===targetTid?'selected':''}>${t.name}老师</option>`).join('')}</select></div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">💡 约课不展示剩余卡次（扣卡以随心鱼为准）；下课时间到点未手动点核销时系统将自动核销累计课时。</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">💡 温馨提示：下课时间到达后如未手动核销，系统将自动为您完成课时统计。</div>
     <button class="btn btn-red btn-block" onclick="submitNewBooking('${v.id}')">${editBk?'保存修改':'确认锁房'}</button>
   `);
 }
@@ -3272,8 +3444,12 @@ function submitNewBooking(vid) {
   sess.selectedDate = date; saveDB(); closeModal('commonModal'); render();
 }
 function cancelBookingItem(bkId) {
-  const b = db.bookings.find(x => x.id === bkId); if (!b || !confirm(`确定取消 ${b.studentName} 的预约？`)) return;
-  db.bookings = db.bookings.filter(x => x.id !== bkId); addOpLog('取消预约', `取消 ${b.studentName} ${b.date}`); saveDB(); closeModal('commonModal'); render(); showToast('已取消');
+  const b = db.bookings.find(x => x.id === bkId); if (!b) return;
+  openConfirmModal('取消课程预约', `确定取消 <b>${b.studentName}</b> 在 ${b.date} ${minToTime(b.startMin)} 的预约吗？`, () => {
+    db.bookings = db.bookings.filter(x => x.id !== bkId);
+    addOpLog('取消预约', `取消 ${b.studentName} ${b.date}`);
+    saveDB(); render(); showToast('已取消该预约');
+  }, '确认取消预约');
 }
 function openBookingAction(bkId) {
   const b = db.bookings.find(x=>x.id===bkId); if (!b) return;
@@ -3326,7 +3502,7 @@ function copyTodayBroadcast() {
 }
 
 // ============================================================
-// 6. 👤 会员端（80%透明无余课 · 瑞幸式转介绍裂变 · 独立美图/饮食 · 体验会员 & AI体态初评 · 积分兑换历史）
+// 6. 👤 会员端（累计成就 · 好友邀请礼遇 · 独立美图/饮食 · 体验会员 & AI体态初评 · 积分兑换历史）
 // ============================================================
 function renderMemberEnd() {
   const m = db.members.find(x => x.id === sess.userId) || db.members[0];
@@ -3334,25 +3510,43 @@ function renderMemberEnd() {
   const rules = db.memberPointRules || { classCheckin: 50, referralVerified: 300, milestone100: 500, referralCashDesc: '' };
 
   if (sess.tab === 'results') {
-    // ★ 体验会员专属首屏：无合同客户进来第一眼就是「我的 1V1 体验卡」+「AI 体态初评」
+    // ★ 体验会员专属首屏：注册完成后可补填好友邀请码领免费体验课 + 专属体验卡 + AI体态初评
     if (isTrial) {
-      const tc = m.trialCard || { title: '1V1 大器械普拉提专属体验卡', expiresAt: ADD_DAYS(1) + ' 23:59', used: false, fromName: '曲线森林' };
+      const tc = m.trialCard;
       return `
-        <div class="trial-vip-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span class="badge" style="background:var(--gold);color:#fff;">🎫 体验会员专属资格</span>
-            <span style="font-size:11px;color:#F3C4B8;">${tc.used ? '✅ 已核销体验' : '⏳ 24h 有效 · 限领 1 次'}</span>
+        ${tc && tc.active ? `
+          <div class="trial-vip-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="badge" style="background:var(--gold);color:#fff;">🎫 体验会员专属资格</span>
+              <span style="font-size:11px;color:#F3C4B8;">${tc.used ? '✅ 已核销体验' : '⏳ 有效期至 ' + tc.expiresAt}</span>
+            </div>
+            <div style="font-size:19px;font-weight:800;letter-spacing:0.5px;">${tc.title}</div>
+            <div style="font-size:12px;color:rgba(239,226,218,0.88);margin-top:6px;line-height:1.6;">
+              您已解锁 <b>1 次全国曲线森林 1V1 大器械体验资格</b><br/>
+              邀请好友：${tc.fromName || '曲线森林'} ${tc.inviteCode ? `（邀请码 ${tc.inviteCode}）` : ''}
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-red btn-sm" style="flex:1;" onclick="openPostureEvalModal('${m.id}')">🪞 先做 AI 体态初评</button>
+              <button class="btn btn-ghost btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="showToast('专属顾问已收到您的预约意向，将尽快与您联系安排到店体验！')">跳过·联系顾问体验</button>
+            </div>
           </div>
-          <div style="font-size:19px;font-weight:800;letter-spacing:0.5px;">${tc.title}</div>
-          <div style="font-size:12px;color:rgba(239,226,218,0.88);margin-top:6px;line-height:1.6;">
-            您已获得 <b>1 次全国曲线森林 1V1 大器械体验资格</b><br/>
-            推荐好友：${tc.fromName || '品牌邀请'} · 有效期至：${tc.expiresAt}
+        ` : `
+          <!-- 注册完成后，在此补填好友邀请码免费领取体验课！ -->
+          <div class="trial-vip-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="badge" style="background:var(--red);color:#fff;">✨ 欢迎加入曲线森林</span>
+              <span style="font-size:11px;color:#F3C4B8;">新注册会员专属</span>
+            </div>
+            <div style="font-size:18px;font-weight:800;">有好友邀请码？填写即领 1 节免费体验课</div>
+            <div style="font-size:12px;color:rgba(239,226,218,0.86);margin-top:5px;line-height:1.6;">
+              问问身边在曲线森林上课的朋友要专属邀请码（例如 <b>QXSL-6621</b>），绑定后立享 1 节免费 1V1 大器械体验课；暂无邀请码也可以先做居家 AI 体态初评，专属顾问会第一时间联系您！
+            </div>
+            <div style="display:flex;gap:6px;margin-top:11px;">
+              <input class="form-control" id="postRegInvCode" placeholder="输入好友邀请码（如 QXSL-6621）" style="flex:1;background:rgba(255,255,255,0.95);font-size:13px;" />
+              <button class="btn btn-red" style="white-space:nowrap;" onclick="bindInviteCodeAfterReg('${m.id}')">立即领取</button>
+            </div>
           </div>
-          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-red btn-sm" style="flex:1;" onclick="openPostureEvalModal('${m.id}')">🪞 先做 AI 体态初评（约课推荐）</button>
-            <button class="btn btn-ghost btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="showToast('已为您跳过初评，请直接联系专属老师或门店管家到店体验！')">跳过·线下直接体验</button>
-          </div>
-        </div>
+        `}
 
         ${m.postureEval ? renderPostureResultCard(m) : `
           <div class="card" style="border-left:4px solid var(--gold);">
@@ -3382,11 +3576,11 @@ function renderMemberEnd() {
         </div>`;
     }
 
-    // ★ 持卡会员首页（80% 透明：隐藏剩余卡次；顶层合并品牌活动图文详情；第二顺位前置瑞幸式转介绍裂变！）
+    // ★ 持卡会员首页（合并清爽品牌活动画廊 + 醒目前置好友邀请礼遇）
     const rank = db.members.filter(x => x.memberType !== '体验会员').slice().sort((a,b) => (b.monthBookings||0) - (a.monthBookings||0));
     const myInviteCode = `QXSL-${m.phone.slice(-4)}`;
     return `
-      <!-- 1. 合并清爽版：曲线森林品牌活动画廊（点击进入图文详情页） -->
+      <!-- 1. 曲线森林品牌活动画廊（点击进入图文详情页） -->
       <div class="card" style="padding:12px;">
         <div class="card-title" style="margin-bottom:8px;"><span>✨ 曲线森林 · 品牌活动与新品礼遇</span><span class="badge b-red">点图看详情</span></div>
         <div class="act-grid">
@@ -3404,23 +3598,23 @@ function renderMemberEnd() {
         </div>
       </div>
 
-      <!-- 2. 醒目前置：瑞幸式转介绍裂变海报卡（专属邀请码 + 24h体验课领取 + 到店核销得积分防薅羊毛） -->
+      <!-- 2. 醒目前置：好友邀请礼遇卡 -->
       <div class="ref-hero-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">🔥 邀请好友 · 瑞幸式福利裂变</span>
+          <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">✨ 邀请好友 · 共享优雅体验</span>
           <span style="font-size:11px;color:#F3C4B8;">专属码：<b style="background:#fff;color:var(--red);padding:2px 8px;border-radius:6px;margin-left:3px;">${myInviteCode}</b></span>
         </div>
         <div style="font-size:17px;font-weight:800;margin-top:7px;">请闺蜜免费练 1 节 1V1 大器械普拉提</div>
-        <div style="font-size:11px;color:rgba(239,226,218,0.92);margin-top:3px;">${rules.referralCashDesc || '好友到店核销体验课您得 +300 积分，开卡成交客服再发 100 元现金奖金！'}</div>
+        <div style="font-size:11px;color:rgba(239,226,218,0.92);margin-top:3px;">${rules.referralCashDesc || '好友到店完成首次体验，您的账户将自动获赠专属积分；好友成为正式会员，门店再赠 100 元心意礼金！'}</div>
         <div class="ref-step-row">
-          <div class="ref-step"><b>① 发海报/报码</b><br/>好友24h内限领1次</div>
-          <div class="ref-step"><b>② 好友到店核销</b><br/>防薅羊毛·自动+${rules.referralVerified}分</div>
-          <div class="ref-step"><b>③ 好友成交开卡</b><br/>人工再奖100元现金</div>
+          <div class="ref-step"><b>① 分享海报/邀请码</b><br/>好友注册后即可填码</div>
+          <div class="ref-step"><b>② 好友到店体验</b><br/>自动获赠 +${rules.referralVerified} 积分</div>
+          <div class="ref-step"><b>③ 好友正式入会</b><br/>再享 100 元礼金</div>
         </div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
-          <button class="btn btn-sm" style="flex:1;background:#fff;color:var(--red);font-weight:800;" onclick="generateReferralPoster('${m.id}')">🖼️ 生成转介绍海报</button>
-          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.32);" onclick="openTrialRegisterModal('${myInviteCode}','${m.name}')">🔗 体验好友领取页</button>
-          <button class="btn btn-sm" style="background:rgba(0,0,0,0.32);color:#EFE2DA;" onclick="navigator.clipboard?.writeText('我在曲线森林练普拉提超有感觉！打开注册页填我的邀请码 ${myInviteCode}，24小时内免费领1节1V1大器械体验课✨');showToast('✅ 邀请码文案已复制')">复制码</button>
+          <button class="btn btn-sm" style="flex:1;background:#fff;color:var(--red);font-weight:800;" onclick="generateReferralPoster('${m.id}')">🖼️ 生成专属邀请海报</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.32);" onclick="openTrialRegisterModal()">✨ 预览新人注册</button>
+          <button class="btn btn-sm" style="background:rgba(0,0,0,0.32);color:#EFE2DA;" onclick="navigator.clipboard?.writeText('我在曲线森林练普拉提超有感觉！注册后填写我的邀请码 ${myInviteCode}，就能免费领1节1V1大器械体验课✨');showToast('✅ 邀请码文案已复制')">复制码</button>
         </div>
       </div>
 
@@ -3430,7 +3624,7 @@ function renderMemberEnd() {
           <div>
             <div style="font-size:11px;color:var(--gray);">您在曲线森林的专注累计</div>
             <div style="font-size:22px;font-weight:800;color:var(--black);margin-top:2px;">累计上课 <span style="color:var(--red);font-size:28px;">${m.totalClasses||0}</span> 节</div>
-            <div style="font-size:11px;color:var(--gray);margin-top:2px;">归属品牌：${m.brand||'曲线森林'} · 全国门店通练（卡次详情可随时咨询专属客服）</div>
+            <div style="font-size:11px;color:var(--gray);margin-top:2px;">归属品牌：${m.brand||'曲线森林'} · 全国门店通练 · 如需服务咨询随时联系专属管家</div>
           </div>
           <button class="btn btn-black btn-sm" style="white-space:nowrap;" onclick="openPostureEvalModal('${m.id}')">🪞 AI体态初评</button>
         </div>
@@ -3605,13 +3799,13 @@ function renderMemberEnd() {
         ${m.birthdayClaimed ? '<span class="badge b-green">✅ 本年度生日礼遇已领取（凭下方兑换历史找客服兑付）</span>' : (bdayActive ? `<button class="btn btn-gold btn-block" onclick="claimBirthday('${m.id}')">🎁 立即领取生日礼遇（生成兑付凭据）</button>` : `<span class="badge b-gray">将于生日月（${(m.birthday||'').split('-')[0]||'—'}月）自动激活</span>`)}
       </div>
 
-      <!-- 积分兑换（扣减积分并生成兑换订单写入历史） -->
+      <!-- 积分兑换（改用页内确认弹窗，微信/嵌入页100%流畅响应！） -->
       <div class="card">
         <div class="card-title"><span>🎁 积分兑换（兑换后自动生成凭据，找客服兑付）</span></div>
         ${(db.redeemCatalog||[]).map(rw => `
           <div class="list-item">
             <div><b>${rw.name}</b><div style="font-size:11px;color:var(--gray);">${rw.desc||''}</div><div style="font-size:12px;color:var(--red);font-weight:700;margin-top:2px;">${rw.pts} 积分</div></div>
-            <button class="btn ${(m.points||0)>=rw.pts?'btn-red':'btn-ghost'} btn-sm" onclick="redeemMemberPts('${m.id}','${rw.name}',${rw.pts})">立即兑换</button>
+            <button class="btn ${(m.points||0)>=rw.pts?'btn-red':'btn-ghost'} btn-sm" onclick="redeemMemberPtsById('${m.id}','${rw.id}')">立即兑换</button>
           </div>`).join('')}
       </div>
 
@@ -3646,12 +3840,21 @@ function renderMemberEnd() {
     <div class="card">
       <div class="card-title"><span>👤 个人信息</span><span class="badge ${isTrial?'b-gold':'b-red'}">${m.memberType||'持卡会员'}</span></div>
       <div class="list-item"><span>姓名 / 手机号</span><b>${m.name} · ${m.phone}</b></div>
-      <div class="list-item"><span>会员身份状态</span><b>${m.memberType||'持卡会员'}${myOrders.length?'（已签正式合同）':'（体验资格）'}</b></div>
+      <div class="list-item"><span>会员身份状态</span><b>${m.memberType||'持卡会员'}${myOrders.length?'（已签正式合同）':'（体验会员）'}</b></div>
       <div class="list-item"><span>归属品牌（全国通练）</span><b>${m.brand||'曲线森林'}</b></div>
       <div class="list-item"><span>专属服务老师</span><b>${t ? t.name + '老师' : '由门店安排'}</b></div>
       <div class="list-item"><span>生日（自动触发福利）</span><b>🎂 ${m.birthday||'未设置'}</b></div>
       <div class="list-item"><span>累计约课上课</span><b style="color:var(--red);">${m.totalClasses||0} 节</b></div>
     </div>
+    ${!m.referredBy ? `
+      <div class="card" style="border-color:rgba(200,10,14,0.32);background:linear-gradient(135deg,#FFFDFB,#FCEBEC);">
+        <div class="card-title" style="margin-bottom:6px;"><span>🎟️ 填写好友邀请码</span><span class="badge b-red">领免费体验礼遇</span></div>
+        <div style="font-size:11px;color:var(--gray);margin-bottom:8px;">若您由曲线森林老会员推荐，可在此补填好友邀请码（如 QXSL-6621）领取 1 节专属体验课。</div>
+        <div style="display:flex;gap:6px;">
+          <input class="form-control" id="postRegInvCode" placeholder="输入好友邀请码" style="flex:1;" />
+          <button class="btn btn-red btn-sm" onclick="bindInviteCodeAfterReg('${m.id}')">确认绑定</button>
+        </div>
+      </div>` : ''}
     <div class="card">
       <div class="card-title"><span>📜 我签署的法律电子合同（${myOrders.length}）</span></div>
       ${myOrders.map(o => `<div class="list-item" onclick="openOrderDetailModal('${o.id}')" style="cursor:pointer;"><div><b>${o.productName}</b>（¥${o.totalAmount}）<div style="font-size:11px;color:var(--muted);">${o.payTime}</div></div><span class="badge b-red">查正式合同 ›</span></div>`).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无正式购卡电子合同</div>'}
@@ -3749,69 +3952,104 @@ function renderPostureResultCard(m) {
     </div>`;
 }
 
-// --- 🎁 独立「新人注册 & 24小时体验课领取页」（支持好友链接直达绑定 + 被动问朋友要邀请码）---
-function openTrialRegisterModal(prefillCode = '', inviterName = '') {
-  openModal('🎁 曲线森林 · 24h 体验课领取与新人注册', `
-    <div class="editorial-hero" style="min-height:105px;margin-bottom:10px;">
-      <img src="${MEDIA.service}" alt="体验课" />
-      <div class="editorial-hero-ov" style="min-height:105px;">
-        <div class="ed-kicker">24-HOUR EXCLUSIVE TRIAL PASS</div>
+// --- ✨ 新人极速注册页（注册期无需填邀请码；注册后直达后台潜客线索池并支持注册后补填邀请码）---
+function openTrialRegisterModal() {
+  openModal('✨ 新人免费注册 · 加入曲线森林', `
+    <div class="editorial-hero" style="min-height:102px;margin-bottom:10px;">
+      <img src="${MEDIA.service}" alt="曲线森林体验" />
+      <div class="editorial-hero-ov" style="min-height:102px;">
+        <div class="ed-kicker">QUXIANSENLIN · NEW MEMBER</div>
         <div>
-          <div class="ed-title">免费领取 1 节 1V1 大器械普拉提体验课</div>
-          <div class="ed-sub">${inviterName ? `来自好友「${inviterName}」的专属邀请 · 已自动绑定推荐关系` : '询问身边曲线森林会员朋友要邀请码，即可免费领取体验资格（每人限领 1 次）'}</div>
+          <div class="ed-title">10 秒开启曲线森林专属体验</div>
+          <div class="ed-sub">注册成功后即可体验 AI 体态初评，如有好友邀请码可在进入后随时填写领体验课</div>
         </div>
       </div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">您的姓名 *</label><input class="form-control" id="trName" placeholder="真实姓名" /></div>
-      <div class="form-group"><label class="form-label">您的手机号 *</label><input class="form-control" id="trPhone" placeholder="11位手机号（限领1次）" /></div>
+      <div class="form-group"><label class="form-label">您的姓名 *</label><input class="form-control" id="trName" placeholder="请输入姓名" /></div>
+      <div class="form-group"><label class="form-label">您的手机号 *</label><input class="form-control" id="trPhone" placeholder="11位手机号" /></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">好友邀请码（例：QXSL-6621）</label><input class="form-control" id="trCode" value="${prefillCode}" placeholder="问会员朋友要邀请码" /></div>
-      <div class="form-group"><label class="form-label">生日（月-日，领生日礼）</label><input class="form-control" id="trBday" value="06-18" placeholder="MM-DD" /></div>
+      <div class="form-group"><label class="form-label">设置登录密码</label><input class="form-control" id="trPwd" value="123456" placeholder="默认 123456" /></div>
+      <div class="form-group"><label class="form-label">生日（月-日，解锁生日礼遇）</label><input class="form-control" id="trBday" value="06-18" placeholder="例如 06-18" /></div>
     </div>
+    <div class="form-group"><label class="form-label">意向体验品牌</label><select class="form-control" id="trBrand">${(db.brands||['曲线森林']).map(b=>`<option value="${b}">${b}</option>`).join('')}</select></div>
     <div style="font-size:11px;color:var(--gray);background:var(--mist);padding:8px 10px;border-radius:10px;margin-bottom:10px;line-height:1.6;">
-      • 领取后生成 <b>24 小时有效体验卡</b>（过期可请朋友重发）；<br/>
-      • <b>防薅羊毛机制</b>：好友推荐积分将在您<b>实际到店完成体验核销</b>后自动发放给推荐人。
+      ✦ 注册后专属门店管家将第一时间与您联系，为您安排贴心的首次到店服务；<br/>
+      ✦ 如身边有会员朋友，注册进入后可随时补填好友邀请码解锁免费 1V1 体验课。
     </div>
-    <button class="btn btn-red btn-block" style="padding:11px;" onclick="submitTrialRegister()">✅ 确定领取 1 节体验课并注册进入</button>
+    <button class="btn btn-red btn-block" style="padding:11px;font-size:14px;" onclick="submitTrialRegister()">✅ 立即完成注册并进入</button>
   `);
 }
 function submitTrialRegister() {
   const name = document.getElementById('trName').value.trim(), phone = document.getElementById('trPhone').value.trim();
-  const code = document.getElementById('trCode').value.trim().toUpperCase(), bday = document.getElementById('trBday').value.trim() || '01-01';
-  if (!name || !phone) return showToast('请填写姓名和手机号');
-  if (db.members.some(m => m.phone === phone)) return showToast('该手机号已领取/注册过，每人限领 1 次体验课哦！');
+  const pwd = document.getElementById('trPwd').value.trim() || '123456';
+  const bday = document.getElementById('trBday').value.trim() || '01-01';
+  const brand = document.getElementById('trBrand').value || '曲线森林';
+  if (!name || !phone) return showToast('请填写您的姓名和手机号');
+  if (db.members.some(m => m.phone === phone)) return showToast('该手机号已注册，请直接输入手机号和密码登录');
 
-  // 匹配推荐人（邀请码末4位对应老会员手机号尾号）
-  let refMember = null;
-  if (code) {
-    const tail = code.replace(/[^0-9]/g, '').slice(-4);
-    if (tail.length === 4) refMember = db.members.find(m => m.phone.endsWith(tail));
-  }
-  const assignedTeacherId = refMember?.teacherId || db.teachers[0]?.id || 't1';
+  const assignedTeacherId = db.teachers[0]?.id || 't1';
+  const newId = uid('m');
   const newM = {
-    id: uid('m'), name, phone, pwd: '123456', brand: refMember?.brand || '曲线森林',
+    id: newId, name, phone, pwd, brand,
     teacherId: assignedTeacherId, memberType: '体验会员', status: 'active', lastVisitDaysAgo: 0,
     birthday: bday, birthdayClaimed: false, points: 0, monthBookings: 0, totalClasses: 0, milestone100Claimed: false,
-    referredBy: refMember ? refMember.id : null, referralRewarded: false,
-    trialCard: {
-      active: true, title: '1V1 大器械普拉提专属体验卡', sessions: 1,
-      fromName: refMember ? refMember.name : '自主注册体验',
-      inviteCode: code || '自主领券', claimedAt: TODAY_STR, expiresAt: ADD_DAYS(1) + ' 23:59', used: false
-    },
+    referredBy: null, referralRewarded: false,
+    trialCard: null,
     postureEval: null, pointHistory: [], redeemHistory: [], photos: [], reports: [], classRecords: []
   };
   db.members.unshift(newM);
+
+  // ★ 自动进入管理端「潜客线索池」，让客服第一时间跟进，并触发外部 CRM Webhook 推送！
+  if (!db.leads) db.leads = [];
+  const newLead = {
+    id: uid('ld'), memberId: newId, name, phone, brand,
+    registeredAt: NOW_TS(), source: '新人自主注册',
+    inviteCode: '', inviterName: '', status: '待客服联系',
+    syncStatus: '本地潜客池', followNote: '新注册用户，请客服尽快联系了解体验意向'
+  };
+  pushLeadToExternalCrm(newLead);
+  db.leads.unshift(newLead);
+
   saveDB(); closeModal('commonModal');
-  // 直接以新注册的体验会员身份登录，直观体验首屏「我的体验卡」与「AI体态初评」
   sess.loggedIn = true; sess.isSuperRoot = false; sess.end = 'member'; sess.role = '体验会员'; sess.userId = newM.id; sess.tab = 'results';
   document.getElementById('appShell').classList.remove('wide-mode');
   render();
-  showToast(refMember ? `🎉 领取成功！已绑定好友「${refMember.name}」，到店核销后好友自动得积分！（默认密码123456）` : '🎉 体验卡领取成功！可先做 AI 体态初评哦（默认密码123456）');
+  showToast('🎉 注册成功！进入后可随时填写好友邀请码领免费体验课，专属顾问也将尽快联系您！');
 }
 
-// --- 瑞幸式转介绍裂变海报一键生成 ---
+// --- 注册完成后补填好友邀请码 → 绑定推荐人 + 发放 1 节专属体验卡 + 同步更新后台潜客记录 ---
+function bindInviteCodeAfterReg(mid) {
+  const m = db.members.find(x => x.id === mid); if (!m) return;
+  const codeEl = document.getElementById('postRegInvCode');
+  const code = (codeEl?.value || '').trim().toUpperCase();
+  if (!code) return showToast('请输入好友的邀请码（例如 QXSL-6621）');
+  if (m.referredBy) return showToast('您已绑定过好友邀请码，每人限享 1 次体验礼遇');
+
+  const tail = code.replace(/[^0-9]/g, '').slice(-4);
+  const refMember = tail.length === 4 ? db.members.find(x => x.phone.endsWith(tail) && x.id !== m.id) : null;
+  if (!refMember) return showToast('未查到该邀请码对应的会员，请核对后重试（测试可用 QXSL-6621）');
+
+  m.referredBy = refMember.id;
+  if (refMember.teacherId) m.teacherId = refMember.teacherId;
+  m.trialCard = {
+    active: true, title: '1V1 大器械普拉提专属体验卡', sessions: 1,
+    fromName: refMember.name, inviteCode: code,
+    claimedAt: TODAY_STR, expiresAt: ADD_DAYS(1) + ' 23:59', used: false
+  };
+  // 同步更新潜客线索池，让客服第一时间看到推荐人信息！
+  const lead = (db.leads || []).find(l => l.memberId === m.id || l.phone === m.phone);
+  if (lead) {
+    lead.inviteCode = code;
+    lead.inviterName = refMember.name;
+    lead.source = '新人注册（已补填好友邀请码）';
+  }
+  saveDB(); render();
+  showToast(`🎉 绑定成功！已解锁好友「${refMember.name}」赠送的 1 节免费 1V1 体验课！`);
+}
+
+// --- 好友邀请礼遇海报一键生成 ---
 function generateReferralPoster(mid) {
   const m = db.members.find(x => x.id === mid);
   const code = `QXSL-${m.phone.slice(-4)}`;
@@ -3836,12 +4074,12 @@ function generateReferralPoster(mid) {
     ctx.fillStyle = '#FFFFFF'; ctx.font = '800 30px "Microsoft YaHei", sans-serif';
     ctx.fillText(`邀请码：${code}`, W/2, 639);
     ctx.fillStyle = '#595857'; ctx.font = '500 18px "Microsoft YaHei", sans-serif';
-    ctx.fillText('24小时内注册填写上方邀请码 · 免费领 1 节专属体验课', W/2, 710);
+    ctx.fillText('注册进入后填写上方邀请码 · 免费领 1 节专属体验课', W/2, 710);
     ctx.fillText('全国曲线森林门店通练 · 支持居家 AI 体态初评', W/2, 746);
     ctx.fillStyle = '#96070A'; ctx.font = '700 16px "Microsoft YaHei", sans-serif';
     ctx.fillText('曲线森林 QUXIANSENLIN · 遇见更美的曲线', W/2, 796);
 
-    sess.posterCaption = `我在曲线森林练普拉提超爱这个氛围！送闺蜜 1 节免费 1V1 大器械体验课✨ 注册填我的专属邀请码【${code}】24小时内有效，一起来雕琢优雅体态吧❤️`;
+    sess.posterCaption = `我在曲线森林练普拉提超爱这个氛围！送闺蜜 1 节免费 1V1 大器械体验课✨ 注册进入后填写我的专属邀请码【${code}】即可解锁，一起来雕琢优雅体态吧❤️`;
     document.getElementById('posterCaptionPreview').textContent = sess.posterCaption;
     document.getElementById('posterModal').classList.add('show');
   };
@@ -3868,17 +4106,29 @@ function claimBirthday(mid) {
   m.redeemHistory.unshift({ id: 'BD' + Date.now().toString().slice(-5), date: TODAY_STR, item: '🎂 生日专属礼遇（伴手礼+筋膜刀体验1次）', pts: 0, status: '待客服兑付' });
   saveDB(); render(); showToast('🎂 生日礼遇已领取！已生成凭据，请联系门店客服兑付！');
 }
-function redeemMemberPts(mid, name, pts) {
-  const m = db.members.find(x=>x.id===mid);
-  if ((m.points||0) < pts) return showToast(`积分不足（当前 ${m.points||0} 分，需 ${pts} 分）`);
-  if (!confirm(`确认消耗 ${pts} 积分兑换「${name}」？（兑换后生成凭据，找客服兑付）`)) return;
-  m.points -= pts;
-  const rid = 'RD' + Date.now().toString().slice(-6);
-  if (!m.redeemHistory) m.redeemHistory = [];
-  m.redeemHistory.unshift({ id: rid, date: TODAY_STR, item: name, pts, status: '待客服兑付' });
-  if (!m.pointHistory) m.pointHistory = [];
-  m.pointHistory.unshift({ date: TODAY_STR, delta: -pts, reason: '🎁 积分兑换', note: `${name}（单号 ${rid}）` });
-  saveDB(); render(); showToast(`🎉 兑换成功！单号 ${rid} 已写入兑换历史，找客服即可兑付！`);
+// ★ 修复积分兑换点击无反应：改用自定义页内确认弹窗，彻底规避微信/Muse内嵌页拦截 window.confirm！
+function redeemMemberPtsById(mid, rwid) {
+  const m = db.members.find(x => x.id === mid);
+  const rw = (db.redeemCatalog || []).find(x => x.id === rwid);
+  if (!m || !rw) return;
+  if ((m.points || 0) < rw.pts) {
+    return showToast(`当前积分 ${m.points||0} 分，还差 ${rw.pts - (m.points||0)} 分即可兑换「${rw.name}」`);
+  }
+  openConfirmModal(
+    '🎁 确认积分兑换',
+    `确认消耗 <b style="color:var(--red);font-size:15px;">${rw.pts} 积分</b> 兑换「<b>${rw.name}</b>」吗？<br/><span style="font-size:11px;color:var(--gray);">兑换成功后将立即扣减积分并生成兑付单号，凭下方兑换历史联系门店客服即可领取。</span>`,
+    () => {
+      m.points -= rw.pts;
+      const rid = 'RD' + Date.now().toString().slice(-6);
+      if (!m.redeemHistory) m.redeemHistory = [];
+      m.redeemHistory.unshift({ id: rid, date: TODAY_STR, item: rw.name, pts: rw.pts, status: '待客服兑付' });
+      if (!m.pointHistory) m.pointHistory = [];
+      m.pointHistory.unshift({ date: TODAY_STR, delta: -rw.pts, reason: '🎁 积分兑换', note: `${rw.name}（单号 ${rid}）` });
+      saveDB(); render();
+      showToast(`🎉 兑换成功！单号 ${rid} 已写入「我的兑换历史」，找客服即可兑付！`);
+    },
+    `确认消耗 ${rw.pts} 分兑换`
+  );
 }
 function handleMomentPhoto(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ sess.posterPhotoData=r.result; render(); showToast('✅ 个人美照已加载'); }; r.readAsDataURL(f); }
 
