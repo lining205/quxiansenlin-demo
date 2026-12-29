@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曲线森林 · CloudBase 接入测试</title>
+<style>body{font-family:sans-serif;max-width:720px;margin:24px auto;padding:0 16px}
+button{padding:10px 18px;margin:6px 6px 6px 0;font-size:15px}
+pre{background:#111;color:#7f7;padding:14px;overflow:auto;white-space:pre-wrap}</style>
+</head>
+<body>
+<h2>曲线森林 · CloudBase 接入测试</h2>
+<p>环境 curveforest-d9gi8zlt8a13b6e8b。前置：控制台开启匿名登录、安全域名、集合权限、导入种子数据（见《接入说明.md》）。</p>
+<button id="btnLoad">加载云端数据</button>
+<button id="btnWrite">写一条测试预约</button>
+<pre id="out">等待操作…</pre>
+<script src="https://static.cloudbase.net/cloudbase-js-sdk/2.17.2/cloudbase.full.js"></script>
+<script>
+/**
+ * 曲线森林普拉提·私教云 — CloudBase Web SDK 初始化 + 匿名登录
+ * 环境: curveforest-d9gi8zlt8a13b6e8b（个人版）
+ * 用法（浏览器）:
+ *   <script src="https://static.cloudbase.net/cloudbase-js-sdk/2.17.2/cloudbase.full.js"></script>
+ *   <script src="./cloud/cloudbase-client.js"></script>
+ *   <script src="./cloud/data-layer.js"></script>
+ * 前置（控制台）: 开启匿名登录、安全域名加 lining205.github.io（及本地调试域名）
+ */
+(function (global) {
+  'use strict';
+  var ENV_ID = 'curveforest-d9gi8zlt8a13b6e8b';
+  var app = null;
+  var auth = null;
+  var db = null;
+  var loginPromise = null;
+
+  function init() {
+    if (app) return app;
+    if (!global.cloudbase) {
+      throw new Error('CloudBase Web SDK 未加载，请先引入 cloudbase.full.js');
+    }
+    app = global.cloudbase.init({ env: ENV_ID });
+    auth = app.auth({ persistence: 'local' });
+    db = app.database();
+    return app;
+  }
+
+  /** 匿名登录（试点阶段）；正式阶段换 auth-login 云函数自定义登录 */
+  function ensureLogin() {
+    init();
+    if (loginPromise) return loginPromise;
+    loginPromise = (async function () {
+      var state = await auth.getLoginState();
+      if (state && state.user) return state.user;
+      await auth.signInAnonymously();
+      var s2 = await auth.getLoginState();
+      return s2 && s2.user;
+    })().catch(function (e) {
+      loginPromise = null;
+      throw e;
+    });
+    return loginPromise;
+  }
+
+  global.CurveForestCloud = {
+    ENV_ID: ENV_ID,
+    init: init,
+    ensureLogin: ensureLogin,
+    getApp: function () { init(); return app; },
+    getAuth: function () { init(); return auth; },
+    getDb: function () { init(); return db; }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/**
+ * 曲线森林 — 云端数据层（最小闭环）
+ * 读: stores/rooms/teachers/members/bookings/config/products
+ * 写: bookings（含 lockedAt 服务端时间）、room_locks、op_logs
+ * 注意: 集合权限现为 PRIVATE，匿名登录直连读写会被拒；
+ *       试点需按《接入说明.md》调整权限，或改走云函数（正式方案）。
+ * 离线兜底: loadAll 失败时抛错，由页面回退 localStorage INITIAL_DB。
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CurveForestCloud;
+  if (!CF) throw new Error('请先加载 cloudbase-client.js');
+
+  function col(name) { return CF.getDb().collection(name); }
+  function serverDate() { return CF.getDb().serverDate(); }
+
+  async function fetchAll(name, where) {
+    await CF.ensureLogin();
+    var q = col(name);
+    if (where) q = q.where(where);
+    var res = await q.limit(1000).get();
+    return res.data || [];
+  }
+
+  /** 一次拉齐页面启动所需数据（只拉今天+明天预约，避免全量历史） */
+  async function loadAll() {
+    var today = new Date().toISOString().slice(0, 10);
+    var tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    var _ = CF.getDb().command;
+    var results = await Promise.all([
+      fetchAll('config'),
+      fetchAll('stores'),
+      fetchAll('rooms'),
+      fetchAll('teachers'),
+      fetchAll('members'),
+      fetchAll('products'),
+      fetchAll('bookings', { date: _.in([today, tomorrow]) }),
+      fetchAll('room_locks', { date: _.in([today, tomorrow]) })
+    ]);
+    return {
+      config: results[0][0] || null,
+      stores: results[1], rooms: results[2], teachers: results[3],
+      members: results[4], products: results[5],
+      bookings: results[6], roomLocks: results[7]
+    };
+  }
+
+  /**
+   * 新建预约（试点直写版；正式版改调 booking-create 云函数做原子防撞校验）
+   * booking: {storeId, roomId, teacherId, memberId, studentName, courseType,
+   *           date, startMin, durMin, source, createdBy}
+   */
+  async function saveBooking(booking) {
+    await CF.ensureLogin();
+    var doc = Object.assign({}, booking, {
+      endMin: booking.startMin + booking.durMin,
+      status: booking.status || 'pending_confirm',
+      lockedAt: serverDate(),          // 先到先得判定依据，服务端时间不可伪造
+      createdAt: serverDate(),
+      updatedAt: serverDate(),
+      deducted: false
+    });
+    var res = await col('bookings').add(doc);
+    await writeOpLog({
+      storeId: booking.storeId, operatorId: booking.createdBy || '',
+      action: '新增预约', targetType: 'booking', targetId: res.id,
+      detail: (booking.studentName || '') + ' ' + booking.date + ' ' + booking.startMin
+    }).catch(function () {});
+    return res.id;
+  }
+
+  async function updateBookingStatus(id, status, extra) {
+    await CF.ensureLogin();
+    var patch = Object.assign({ status: status, updatedAt: serverDate() }, extra || {});
+    if (status === 'confirmed') patch.confirmAt = serverDate();
+    if (status === 'cancelled' || status === 'leave') patch.cancelAt = serverDate();
+    return col('bookings').doc(id).update(patch);
+  }
+
+  async function saveRoomLock(lock) {
+    await CF.ensureLogin();
+    return col('room_locks').add(Object.assign({}, lock, {
+      createdAt: serverDate(), updatedAt: serverDate()
+    }));
+  }
+
+  async function writeOpLog(log) {
+    await CF.ensureLogin();
+    return col('op_logs').add(Object.assign({}, log, { createdAt: serverDate() }));
+  }
+
+  global.CurveForestData = {
+    loadAll: loadAll, fetchAll: fetchAll,
+    saveBooking: saveBooking, updateBookingStatus: updateBookingStatus,
+    saveRoomLock: saveRoomLock, writeOpLog: writeOpLog
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+var out = document.getElementById('out');
+function log(x) { out.textContent = typeof x === 'string' ? x : JSON.stringify(x, null, 2); }
+document.getElementById('btnLoad').onclick = async function () {
+  log('加载中…');
+  try {
+    var d = await CurveForestData.loadAll();
+    log({ config: !!d.config, stores: d.stores.length, rooms: d.rooms.length,
+      teachers: d.teachers.length, members: d.members.length, products: d.products.length,
+      bookings今明两天: d.bookings.length, roomLocks: d.roomLocks.length });
+  } catch (e) { log('失败：' + (e.message || e) + '\n多半是匿名登录/安全域名/集合权限未设置，见《接入说明.md》'); }
+};
+document.getElementById('btnWrite').onclick = async function () {
+  log('写入中…');
+  try {
+    var id = await CurveForestData.saveBooking({
+      storeId: 'v1', roomId: 'r1', teacherId: 't1', memberId: 'm1',
+      studentName: '测试预约', courseType: '私教课',
+      date: new Date().toISOString().slice(0, 10), startMin: 1200, durMin: 60,
+      source: 'teacher', createdBy: 'u_t1' });
+    log('写入成功，booking _id=' + id + '（lockedAt 为服务端时间）');
+  } catch (e) { log('失败：' + (e.message || e)); }
+};
+</script>
+</body>
+</html>
