@@ -4,9 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>曲线森林普拉提·私教云｜全国连锁一体化系统</title>
-<meta name="description" content="曲线森林普拉提·私教云：全国连锁普拉提一体化数字系统，涵盖购卡签约、智能约房防撞、财务审核、教学积分与会员成长。" />
+<meta name="description" content="曲线森林普拉提·私教云：全国连锁普拉提一体化数字系统，涵盖私教购卡、智能约房防撞、卡项管理、财务审核、教学积分与会员成长。" />
 <meta property="og:title" content="曲线森林普拉提·私教云" />
-<meta property="og:description" content="开单购卡、法律级手写电子合同、智能约房防撞、财务审核、美照回传与工资绩效导出全闭环。" />
+<meta property="og:description" content="私教购卡、法律级手写电子合同、独立卡项管理、自动核销防撞约课、转介绍裂变与AI体态初评全闭环。" />
 <meta property="og:image" content="./logo-badge.png" />
 <link rel="icon" href="./logo-badge.png" />
 <style>
@@ -229,6 +229,47 @@
     font-size: 11px; color: var(--gray); background: #FAF6F3;
     border-left: 3px solid var(--gold); padding: 6px 9px; border-radius: 0 8px 8px 0; margin-top: 6px;
   }
+
+  /* 瑞幸式转介绍裂变卡 + 体验会员卡 + AI体态初评 + 排行榜置底自己 */
+  .ref-hero-card {
+    background: linear-gradient(135deg, #C80A0E 0%, #96070A 58%, #1B1A19 100%);
+    color: #fff; border-radius: 16px; padding: 15px 14px; margin-bottom: 12px;
+    box-shadow: 0 10px 26px rgba(200,10,14,0.26); position: relative; overflow: hidden;
+  }
+  .ref-hero-card::after {
+    content: "INVITE"; position: absolute; right: -8px; top: 8px;
+    font-size: 46px; font-weight: 900; color: rgba(255,255,255,0.07); letter-spacing: 3px; pointer-events: none;
+  }
+  .ref-step-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 11px;
+  }
+  .ref-step {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px; padding: 7px 6px; text-align: center; font-size: 10px; line-height: 1.4;
+  }
+  .trial-vip-card {
+    background: linear-gradient(135deg, #2E2D2C 0%, #1B1A19 60%, #5B0C0E 100%);
+    color: #fff; border-radius: 18px; padding: 18px 16px; margin-bottom: 12px;
+    border: 1.5px solid rgba(182,131,62,0.55); box-shadow: 0 12px 28px rgba(27,26,25,0.24);
+  }
+  .my-rank-pin {
+    margin-top: 10px; padding: 9px 11px; border-radius: 11px;
+    background: linear-gradient(90deg, #FCEBEC, #FFF8F5); border: 1.5px solid var(--red);
+    display: flex; align-items: center; justify-content: space-between; font-size: 12px;
+  }
+  .photo-pick-tile {
+    border: 2px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer;
+    position: relative; background: #fff; transition: border-color 0.15s;
+  }
+  .photo-pick-tile.selected { border-color: var(--red); box-shadow: 0 0 0 2px rgba(200,10,14,0.2); }
+  .photo-pick-tile img { width: 100%; height: 158px; object-fit: cover; display: block; }
+  .photo-pick-chk {
+    position: absolute; top: 7px; right: 7px; width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(27,26,25,0.65); color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .photo-pick-tile.selected .photo-pick-chk { background: var(--red); }
+  .seal-img { max-width: 96px; max-height: 96px; object-fit: contain; transform: rotate(-10deg); opacity: 0.92; }
 
   /* 顶栏 */
   .topbar {
@@ -461,11 +502,12 @@
 
 <script>
 // ============================================================
-// 1. 曲线森林普拉提·私教云 数据模型 (v2.1 红黑轻奢视觉 + 零存储多选每日图文饮食)
+// 1. 曲线森林普拉提·私教云 数据模型 (v3.0 评审全量优化版)
 // ============================================================
-const STORE_KEY = 'quxiansenlin_cloud_v2_1';
+const STORE_KEY = 'quxiansenlin_cloud_v3_0';
 const TODAY_STR = new Date().toISOString().slice(0, 10);
 const TODAY_CN = (() => { const d = new Date(); return `${d.getMonth()+1}月${d.getDate()}日`; })();
+const NOW_TS = () => { const d = new Date(); return `${d.toISOString().slice(0,10)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 const ADD_DAYS = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
 const MEDIA = {
@@ -497,11 +539,27 @@ const LOGO_BADGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAdIAAAGICAYAAA
 
 const GIFT_OPTIONS = ['新人瑜伽服（曲线森林定制）', '曲线森林品牌托特包', '防滑普拉提袜 1 双', '无赠品'];
 
+const COURSE_PALETTE = [
+  { bg: '#FCEBEC', border: '#C80A0E', text: '#6B0608' },
+  { bg: '#F2EFED', border: '#2E2D2C', text: '#2E2D2C' },
+  { bg: '#FBF3E7', border: '#B6833E', text: '#634315' },
+  { bg: '#F5ECF3', border: '#8A3A70', text: '#4F1D3F' },
+  { bg: '#EBF2F7', border: '#2E5E84', text: '#1D3E58' },
+  { bg: '#EEF5EC', border: '#3A7D54', text: '#1E4D31' }
+];
+function getCourseStyle(courseName) {
+  const list = (typeof db !== 'undefined' && db?.courseTypes?.length) ? db.courseTypes : Object.keys(BOOK_COURSES);
+  const idx = list.indexOf(courseName);
+  if (idx >= 0) return COURSE_PALETTE[idx % COURSE_PALETTE.length];
+  return BOOK_COURSES[courseName] || COURSE_PALETTE[0];
+}
 const BOOK_COURSES = {
-  '私教课':       { bg: '#FCEBEC', border: '#C80A0E', text: '#6B0608' },
-  '体验课':       { bg: '#F2EFED', border: '#2E2D2C', text: '#2E2D2C' },
-  '筋膜刀私教课': { bg: '#FBF3E7', border: '#B6833E', text: '#634315' },
-  '筋膜刀课':     { bg: '#F5ECF3', border: '#8A3A70', text: '#4F1D3F' }
+  '私教课':       COURSE_PALETTE[0],
+  '私教体验':     COURSE_PALETTE[1],
+  '筋膜刀私教':   COURSE_PALETTE[2],
+  '筋膜刀体验':   COURSE_PALETTE[3],
+  '总监私教':     COURSE_PALETTE[4],
+  '总监私教体验': COURSE_PALETTE[5]
 };
 
 const MOMENT_CAPTIONS = [
@@ -730,6 +788,7 @@ const PRODUCT_COVER_MAP = {
   p6: 'fascia'
 };
 function getProductCoverUrl(p) {
+  if (p.customImg) return p.customImg;
   const key = p.imgKey || PRODUCT_COVER_MAP[p.id] || (p.name.includes('筋膜') ? 'fascia' : (p.name.includes('总监') ? 'director' : 'equip'));
   return MEDIA[key] || MEDIA.equip;
 }
@@ -766,15 +825,30 @@ function makeMockTrainingPhoto(title, subtitle) {
 }
 
 const INITIAL_DB = {
-  brandCompany: '曲线森林（QUXIANSENLIN）全国连锁管理有限公司',
-  defaultTeacherAvatar: '', // 超管可上传全品牌统一默认头像
+  brandCompany: '曲线森林（南京）健康管理有限公司',
+  brands: ['曲线森林', '慧普拉提'],
+  contractSealImg: '',       // 超管可上传线下刻制的「电子合同章」图片
+  contractSealNo: '3201020088192', // 防伪编号
+  defaultTeacherAvatar: '',  // 超管可上传全品牌统一默认头像
   contractTemplate: DEFAULT_LEGAL_CONTRACT,
-  bookingRule: { openHour: 8, closeHour: 22, nextDayUnlock: '13:00' },
+  bookingRule: { openHour: 8, closeHour: 22, nextDayUnlock: '13:00', autoCheckin: true },
+  memberPointRules: {
+    classCheckin: 50,
+    referralVerified: 300,
+    milestone100: 500,
+    referralCashDesc: '好友实际到店核销体验课您立得 +300 积分；好友正式开卡成交，人工再奖 100 元现金红包！'
+  },
+  redeemCatalog: [
+    { id: 'rw1', name: '筋膜刀深层舒缓体验 1 次', pts: 300, desc: '到店凭兑换记录由客服安排老师核销' },
+    { id: 'rw2', name: '曲线森林定制防滑袜 1 双', pts: 150, desc: '门店前台现场领取' },
+    { id: 'rw3', name: '曲线森林品牌托特包 1 个', pts: 500, desc: '红黑轻奢帆布款，客服核对发放' },
+    { id: 'rw4', name: '1V1 认证私教课 1 节', pts: 800, desc: '客服核实后直接为您安排专属课时' }
+  ],
   roomLocks: [
     { id: 'lk1', venueId: 'v1', roomId: 'r3', date: TODAY_STR, startMin: 14*60, endMin: 17*60, reason: '设备维修', note: '凯迪拉克弹簧保养' }
   ],
   opLogs: [
-    { time: '09:00', op: '总部超管', action: '系统初始化', detail: '曲线森林普拉提·私教云一体化系统已就绪' }
+    { time: '09:00', op: '总部超管', action: '系统初始化', detail: '曲线森林普拉提·私教云 v3.0（含卡项管理/简约会员/自动核销/转介绍裂变/体态初评）已就绪' }
   ],
   venues: [
     { id: 'v1', city: '南京', name: '中海国际店', rooms: [
@@ -794,12 +868,12 @@ const INITIAL_DB = {
       { id: 'r8', name: '1号私教室', tag: '全器械', cap: 1 }
     ]}
   ],
-  // 独立管理的团队列表（支持团队长增删改与分配组员！）
   teams: [
     { id: 'tm1', name: 'A组·华东旗舰团', leaderId: 't1' },
     { id: 'tm2', name: 'B组·江南精英团', leaderId: 't3' }
   ],
-  experienceTypes: ['私教评估体验课', '核心床初体验', '筋膜刀舒缓体验', '双人闺蜜体验课'],
+  // 统一课程/体验类型：超管改完，约课端直接同步调用！
+  courseTypes: ['私教课', '私教体验', '筋膜刀私教', '筋膜刀体验', '总监私教', '总监私教体验'],
   titles: ['认证老师', '资深老师', '团队长', '教学总监'],
   certificates: [
     { id: 'c1', name: '证书1 · 曲线森林核心床国际认证', issuer: '曲线森林学院' },
@@ -808,12 +882,12 @@ const INITIAL_DB = {
     { id: 'c4', name: '证书4 · 筋膜刀深层舒缓专业授权', issuer: '曲线森林学院' }
   ],
   products: [
-    { id: 'p1', name: '认证私教月卡', cardType: '月卡', sessions: 12, validDays: 30, price: 3280, stock: 50, color: '#2E2D2C', desc: '30天有效期内固定含12节认证私教课，用完或到期即止，适合高频塑形周期。' },
-    { id: 'p2', name: '资深私教月卡', cardType: '月卡', sessions: 12, validDays: 30, price: 4280, stock: 30, color: '#C80A0E', desc: '30天有效期内固定含12节资深老师1对1私教课，含体态周期评估报告。' },
-    { id: 'p3', name: '认证私教次卡', cardType: '次卡', sessions: 10, validDays: 180, price: 3600, stock: 99, color: '#4A4846', desc: '含10节认证私教课，180天有效，全国曲线森林门店通用。' },
-    { id: 'p4', name: '资深私教次卡', cardType: '次卡', sessions: 20, validDays: 365, price: 7980, stock: 80, color: '#96070A', desc: '含20节资深私教课，全年有效，赠体态评估档案与专属训练报告。' },
-    { id: 'p5', name: '总监私教次卡', cardType: '次卡', sessions: 20, validDays: 365, price: 11800, stock: 20, color: '#1B1A19', desc: '含20节教学总监定制私教课，深度体态精雕与专属形体规划。' },
-    { id: 'p6', name: '筋膜刀主题次卡', cardType: '次卡', sessions: 10, validDays: 180, price: 3980, stock: 60, color: '#B6833E', desc: '含10节筋膜刀深层舒缓主题私教课，释放肩颈腰背紧绷，提升柔韧舒展度。' }
+    { id: 'p1', name: '认证私教月卡', cardType: '月卡', sessions: 12, validDays: 30, price: 3280, stock: 50, color: '#2E2D2C', customImg: '', desc: '30天有效期内固定含12节认证私教课，用完或到期即止，适合高频塑形周期。' },
+    { id: 'p2', name: '资深私教月卡', cardType: '月卡', sessions: 12, validDays: 30, price: 4280, stock: 30, color: '#C80A0E', customImg: '', desc: '30天有效期内固定含12节资深老师1对1私教课，含体态周期评估报告。' },
+    { id: 'p3', name: '认证私教次卡', cardType: '次卡', sessions: 10, validDays: 180, price: 3600, stock: 99, color: '#4A4846', customImg: '', desc: '含10节认证私教课，180天有效，全国曲线森林门店通用。' },
+    { id: 'p4', name: '资深私教次卡', cardType: '次卡', sessions: 20, validDays: 365, price: 7980, stock: 80, color: '#96070A', customImg: '', desc: '含20节资深私教课，全年有效，赠体态评估档案与专属训练报告。' },
+    { id: 'p5', name: '总监私教次卡', cardType: '次卡', sessions: 20, validDays: 365, price: 11800, stock: 20, color: '#1B1A19', customImg: '', desc: '含20节教学总监定制私教课，深度体态精雕与专属形体规划。' },
+    { id: 'p6', name: '筋膜刀主题次卡', cardType: '次卡', sessions: 10, validDays: 180, price: 3980, stock: 60, color: '#B6833E', customImg: '', desc: '含10节筋膜刀深层舒缓主题私教课，释放肩颈腰背紧绷，提升柔韧舒展度。' }
   ],
   admins: [
     { id: 'a1', name: '总部超管', phone: 'admin', pwd: '888888', role: '超级管理员', team: '全国总部', enabled: true },
@@ -823,71 +897,131 @@ const INITIAL_DB = {
   ],
   teachers: [
     {
-      id: 't1', name: '林溪', phone: '13900010001', pwd: '123456', title: '团队长', team: 'A组·华东旗舰团',
+      id: 't1', name: '林溪', phone: '13900010001', pwd: '123456', brand: '曲线森林', title: '团队长', team: 'A组·华东旗舰团',
       venueId: 'v1', hireDate: '2024-05-10', avatar: MEDIA.avatar, certs: ['c1','c2','c3','c4'],
       feePerClass: 180, totalClasses: 682, monthClasses: 38, totalSales: 248600, monthSales: 23940,
-      teachingPoints: 420,
+      teachingPoints: 420, pointsUpdatedAt: '2026-12-26 14:20',
       pointHistory: [
-        { date: '2026-12-26', delta: +50, activity: '教研内训主讲', note: '主讲双核心床进阶编排课程' },
-        { date: '2026-12-18', delta: +30, activity: '会员好评奖励', note: '王诗涵训练报告获五星好评' }
+        { date: '2026-12-26 14:20', delta: +50, activity: '教研内训主讲', note: '主讲双核心床进阶编排课程' },
+        { date: '2026-12-18 11:05', delta: +30, activity: '会员好评奖励', note: '王诗涵训练报告获五星好评' }
       ]
     },
     {
-      id: 't2', name: '苏婉', phone: '13900010002', pwd: '123456', title: '资深老师', team: 'A组·华东旗舰团',
+      id: 't2', name: '苏婉', phone: '13900010002', pwd: '123456', brand: '曲线森林', title: '资深老师', team: 'A组·华东旗舰团',
       venueId: 'v1', hireDate: '2025-02-15', avatar: '', certs: ['c1','c2','c4'],
       feePerClass: 150, totalClasses: 410, monthClasses: 31, totalSales: 142000, monthSales: 15960,
-      teachingPoints: 290,
-      pointHistory: [{ date: '2026-12-20', delta: +20, activity: '月度全勤教研', note: '12月教研打卡全勤' }]
+      teachingPoints: 290, pointsUpdatedAt: '2026-12-20 18:10',
+      pointHistory: [{ date: '2026-12-20 18:10', delta: +20, activity: '月度全勤教研', note: '12月教研打卡全勤' }]
     },
     {
-      id: 't3', name: '陈悦', phone: '13900010003', pwd: '123456', title: '团队长', team: 'B组·江南精英团',
+      id: 't3', name: '陈悦', phone: '13900010003', pwd: '123456', brand: '曲线森林', title: '团队长', team: 'B组·江南精英团',
       venueId: 'v2', hireDate: '2025-04-01', avatar: '', certs: ['c1','c2'],
       feePerClass: 160, totalClasses: 315, monthClasses: 34, totalSales: 116500, monthSales: 18260,
-      teachingPoints: 235,
-      pointHistory: [{ date: '2026-12-15', delta: +25, activity: '考核通关', note: '凯迪拉克中级认证一次通过' }]
+      teachingPoints: 235, pointsUpdatedAt: '2026-12-15 10:30',
+      pointHistory: [{ date: '2026-12-15 10:30', delta: +25, activity: '考核通关', note: '凯迪拉克中级认证一次通过' }]
     },
     {
-      id: 't4', name: '许诺', phone: '13900010004', pwd: '123456', title: '认证老师', team: 'B组·江南精英团',
+      id: 't4', name: '许诺', phone: '13900010004', pwd: '123456', brand: '慧普拉提', title: '认证老师', team: 'B组·江南精英团',
       venueId: 'v2', hireDate: '2025-10-12', avatar: '', certs: ['c1'],
       feePerClass: 130, totalClasses: 128, monthClasses: 24, totalSales: 58000, monthSales: 9600,
-      teachingPoints: 150,
+      teachingPoints: 150, pointsUpdatedAt: '2026-11-18 09:00',
+      pointHistory: [{ date: '2026-11-18 09:00', delta: +50, activity: '上月综合考评', note: '11月常规加分' }]
+    },
+    {
+      id: 't5', name: '周敏', phone: '13900010005', pwd: '123456', brand: '曲线森林', title: '资深老师', team: 'A组·华东旗舰团',
+      venueId: 'v3', hireDate: '2025-06-01', avatar: '', certs: ['c1','c2'],
+      feePerClass: 150, totalClasses: 260, monthClasses: 29, totalSales: 98000, monthSales: 13800,
+      teachingPoints: 210, pointsUpdatedAt: '2026-12-22 15:40',
       pointHistory: []
+    },
+    {
+      id: 't6', name: '林念', phone: '13900010006', pwd: '123456', brand: '曲线森林', title: '认证老师', team: 'B组·江南精英团',
+      venueId: 'v4', hireDate: '2026-01-10', avatar: '', certs: ['c1'],
+      feePerClass: 130, totalClasses: 95, monthClasses: 19, totalSales: 41200, monthSales: 7200,
+      teachingPoints: 120, pointsUpdatedAt: '',
+      pointHistory: []
+    }
+  ],
+  // 独立卡项管理表（客服高频使用：支持改有效期 / 改次数补课 / 退卡核算残值 / 一人多卡）
+  cards: [
+    {
+      id: 'crd1', orderId: 'ORD2026122801', memberId: 'm1', memberName: '王诗涵', phone: '13800016621',
+      productName: '资深私教次卡', cardType: '次卡', total: 20, remaining: 14, paidAmount: 7980,
+      startDate: '2026-08-30', expireDate: '2027-08-30', status: '生效中',
+      logs: [{ time: '2026-12-28 16:25', op: '张财务', action: '财务审核开卡', note: '订单 ORD2026122801 审核生效' }]
+    },
+    {
+      id: 'crd2', orderId: 'ORD2026111008', memberId: 'm1', memberName: '王诗涵', phone: '13800016621',
+      productName: '筋膜刀主题次卡', cardType: '次卡', total: 10, remaining: 6, paidAmount: 3980,
+      startDate: '2026-11-10', expireDate: '2027-05-10', status: '生效中',
+      logs: [{ time: '2026-11-10 14:10', op: '张财务', action: '财务审核开卡', note: '增购筋膜刀专题卡' }]
+    },
+    {
+      id: 'crd3', orderId: 'ORD2026120103', memberId: 'm2', memberName: '陈思思', phone: '13800018812',
+      productName: '认证私教月卡', cardType: '月卡', total: 12, remaining: 4, paidAmount: 3280,
+      startDate: '2026-12-01', expireDate: ADD_DAYS(12), status: '生效中',
+      logs: [{ time: '2026-12-01 10:00', op: '张财务', action: '财务审核开卡', note: '30天月卡生效' }]
+    },
+    {
+      id: 'crd4', orderId: 'ORD2026120505', memberId: 'm3', memberName: '李梦瑶', phone: '13800013309',
+      productName: '资深私教月卡', cardType: '月卡', total: 12, remaining: 5, paidAmount: 4280,
+      startDate: '2026-12-05', expireDate: ADD_DAYS(18), status: '生效中',
+      logs: [{ time: '2026-12-05 11:20', op: '张财务', action: '财务审核开卡', note: '30天月卡生效' }]
     }
   ],
   members: [
     {
-      id: 'm1', name: '王诗涵', phone: '13800016621', pwd: '123456', venueId: 'v1', teacherId: 't1',
-      status: 'active', lastVisitDaysAgo: 2, birthdayMonth: 12, birthdayClaimed: false,
-      points: 680, monthBookings: 9,
-      cards: [{ id: 'mc1', name: '资深私教次卡', cardType: '次卡', remaining: 14, total: 20, expireDate: '2027-08-30', status: '生效中' }],
+      id: 'm1', name: '王诗涵', phone: '13800016621', pwd: '123456', brand: '曲线森林', teacherId: 't1',
+      memberType: '持卡会员', status: 'active', lastVisitDaysAgo: 2, birthday: '12-29', birthdayClaimed: false,
+      points: 680, monthBookings: 9, totalClasses: 184, milestone100Claimed: true,
+      referredBy: null, referralRewarded: false, trialCard: null, postureEval: null,
+      pointHistory: [
+        { date: '2026-12-27', delta: +50, reason: '私教核销消课', note: '林溪老师 · 资深私教课' },
+        { date: '2026-12-15', delta: +300, reason: '转介绍好友到店核销', note: '推荐好友首次到店完成体验' }
+      ],
+      redeemHistory: [
+        { id: 'rd01', date: '2026-12-10', item: '曲线森林定制防滑袜 1 双', pts: 150, status: '已兑付' }
+      ],
       photos: [
         { id: 'ph1', date: '2026-12-27', teacher: '林溪', note: '核心床核心伸展，肩背线条超级优雅！', dataUrl: MEDIA.service },
-        { id: 'ph2', date: '2026-12-24', teacher: '林溪', note: '1V1体态评估对比，圆肩驼背改善太明显啦✨', dataUrl: MEDIA.coach }
+        { id: 'ph2', date: '2026-12-24', teacher: '林溪', note: '1V1体态评估对比，圆肩改善太明显啦✨', dataUrl: MEDIA.coach }
       ],
       reports: [
         { id: 'rp1', date: '2026-12-24', teacher: '林溪', period: '第12阶段 · 12月成果总结', waistDiff: '-3.5cm', posture: '双肩自然打开，核心控制明显增强，站姿挺拔优雅', summary: '本月完成9节资深私教+筋膜刀舒缓，深层腹横肌激活度极佳！下阶段重点雕琢肩背线条。' }
       ],
       classRecords: [
-        { date: '2026-12-27', time: '10:00-11:00', venue: '中海国际店', teacher: '林溪', course: '资深私教次卡', cardUsed: '-1节' }
+        { date: '2026-12-27', time: '10:00-11:00', venue: '中海国际店', teacher: '林溪', course: '私教课', cardUsed: '已完成' }
       ]
     },
     {
-      id: 'm2', name: '陈思思', phone: '13800018812', pwd: '123456', venueId: 'v1', teacherId: 't2',
-      status: 'active', lastVisitDaysAgo: 38, birthdayMonth: 4, birthdayClaimed: false,
-      points: 240, monthBookings: 2,
-      cards: [{ id: 'mc2', name: '认证私教月卡', cardType: '月卡', remaining: 4, total: 12, expireDate: ADD_DAYS(12), status: '生效中' }],
+      id: 'm2', name: '陈思思', phone: '13800018812', pwd: '123456', brand: '曲线森林', teacherId: 't2',
+      memberType: '持卡会员', status: 'active', lastVisitDaysAgo: 38, birthday: '04-16', birthdayClaimed: false,
+      points: 240, monthBookings: 2, totalClasses: 46, milestone100Claimed: false,
+      referredBy: null, referralRewarded: false, trialCard: null, postureEval: null,
+      pointHistory: [{ date: '2026-11-21', delta: +50, reason: '私教核销消课', note: '苏婉老师' }],
+      redeemHistory: [],
       photos: [],
       reports: [],
-      classRecords: [{ date: '2026-11-21', time: '11:00-12:00', venue: '中海国际店', teacher: '苏婉', course: '认证私教月卡', cardUsed: '-1节' }]
+      classRecords: [{ date: '2026-11-21', time: '11:00-12:00', venue: '中海国际店', teacher: '苏婉', course: '私教课', cardUsed: '已完成' }]
     },
     {
-      id: 'm3', name: '李梦瑶', phone: '13800013309', pwd: '123456', venueId: 'v2', teacherId: 't3',
-      status: 'active', lastVisitDaysAgo: 12, birthdayMonth: 12, birthdayClaimed: false,
-      points: 510, monthBookings: 11,
-      cards: [{ id: 'mc3', name: '资深私教月卡', cardType: '月卡', remaining: 5, total: 12, expireDate: ADD_DAYS(18), status: '生效中' }],
+      id: 'm3', name: '李梦瑶', phone: '13800013309', pwd: '123456', brand: '曲线森林', teacherId: 't3',
+      memberType: '持卡会员', status: 'active', lastVisitDaysAgo: 12, birthday: '12-22', birthdayClaimed: false,
+      points: 510, monthBookings: 11, totalClasses: 99, milestone100Claimed: false,
+      referredBy: null, referralRewarded: false, trialCard: null, postureEval: null,
+      pointHistory: [{ date: '2026-12-17', delta: +50, reason: '私教核销消课', note: '陈悦老师' }],
+      redeemHistory: [],
       photos: [],
-      reports: [{ id: 'rp2', date: '2026-12-22', teacher: '陈悦', period: '12月自律跃升报告', waistDiff: '-2.2cm', posture: '骨盆稳定性大幅提升', summary: '本月打卡11节荣登约课榜第一！' }],
-      classRecords: [{ date: '2026-12-17', time: '15:00-16:00', venue: '水游城店', teacher: '陈悦', course: '资深私教月卡', cardUsed: '-1节' }]
+      reports: [{ id: 'rp2', date: '2026-12-22', teacher: '陈悦', period: '12月自律跃升报告', waistDiff: '-2.2cm', posture: '骨盆稳定性大幅提升', summary: '本月打卡11节荣登约课榜第一！再上1节即可达成100节里程碑奖励！' }],
+      classRecords: [{ date: '2026-12-17', time: '15:00-16:00', venue: '水游城店', teacher: '陈悦', course: '私教课', cardUsed: '已完成' }]
+    },
+    {
+      id: 'm4', name: '赵小暖', phone: '13800019988', pwd: '123456', brand: '曲线森林', teacherId: 't1',
+      memberType: '体验会员', status: 'active', lastVisitDaysAgo: 0, birthday: '08-18', birthdayClaimed: false,
+      points: 0, monthBookings: 0, totalClasses: 0, milestone100Claimed: false,
+      referredBy: 'm1', referralRewarded: false,
+      trialCard: { active: true, title: '1V1 大器械普拉提专属体验卡', sessions: 1, fromName: '王诗涵', inviteCode: 'QXSL-6621', claimedAt: TODAY_STR, expiresAt: ADD_DAYS(1) + ' 23:59', used: false },
+      postureEval: null, pointHistory: [], redeemHistory: [], photos: [], reports: [], classRecords: []
     }
   ],
   orders: [
@@ -919,14 +1053,24 @@ const INITIAL_DB = {
     }
   ],
   bookings: [
-    { id: 'bk1', venueId: 'v1', roomId: 'r1', teacherId: 't1', teacherName: '林溪', memberId: 'm1', studentName: '王诗涵', course: '私教课', date: TODAY_STR, startMin: 10*60, durMin: 60, status: 'booked' },
-    { id: 'bk2', venueId: 'v1', roomId: 'r2', teacherId: 't2', teacherName: '苏婉', memberId: 'm2', studentName: '陈思思', course: '体验课', date: TODAY_STR, startMin: 11*60, durMin: 60, status: 'booked' },
-    { id: 'bk3', venueId: 'v1', roomId: 'r2', teacherId: 't1', teacherName: '林溪', memberId: 'm1', studentName: '王诗涵', course: '筋膜刀私教课', date: TODAY_STR, startMin: 11*60, durMin: 60, status: 'booked' },
-    { id: 'bk4', venueId: 'v2', roomId: 'r4', teacherId: 't3', teacherName: '陈悦', memberId: 'm3', studentName: '李梦瑶', course: '私教课', date: TODAY_STR, startMin: 14*60, durMin: 60, status: 'booked' }
+    { id: 'bk1', venueId: 'v1', roomId: 'r1', teacherId: 't1', teacherName: '林溪', memberId: 'm1', studentName: '王诗涵', studentPhone: '13800016621', course: '私教课', date: TODAY_STR, startMin: 10*60, durMin: 60, status: 'booked' },
+    { id: 'bk2', venueId: 'v1', roomId: 'r2', teacherId: 't2', teacherName: '苏婉', memberId: 'm2', studentName: '陈思思', studentPhone: '13800018812', course: '私教体验', date: TODAY_STR, startMin: 11*60, durMin: 60, status: 'booked' },
+    { id: 'bk3', venueId: 'v1', roomId: 'r2', teacherId: 't1', teacherName: '林溪', memberId: 'm4', studentName: '赵小暖', studentPhone: '13800019988', course: '私教体验', date: TODAY_STR, startMin: 15*60, durMin: 60, status: 'booked' },
+    { id: 'bk4', venueId: 'v2', roomId: 'r4', teacherId: 't3', teacherName: '陈悦', memberId: 'm3', studentName: '李梦瑶', studentPhone: '13800013309', course: '私教课', date: TODAY_STR, startMin: 17*60, durMin: 60, status: 'booked' }
   ],
   activities: [
-    { id: 'act1', imgKey: 'fascia', tag: '新品上线', title: '筋膜刀深层舒缓季', desc: '专为久坐肩颈紧绷定制，老会员积分立享专属礼遇。' },
-    { id: 'act2', imgKey: 'service', tag: '品牌活动', title: '21天体态焕新打卡赛', desc: '分享老师拍的训练美照满10天，赠防滑袜 + 200积分。' }
+    {
+      id: 'act1', imgKey: 'fascia', tag: '新品上线', title: '筋膜刀深层舒缓季',
+      desc: '专为久坐肩颈紧绷定制，45分钟精准释压。',
+      detail: '针对长期久坐办公、肩颈僵硬与腰背发沉人群研发的 1V1 筋膜刀深层舒缓专题课。由通过曲线森林解剖筋膜链考核的认证女老师一对一施作，力度温和可控、一客一消毒，先松解后塑形，让每一次呼吸都更轻盈通畅。',
+      highlights: ['45分钟聚焦单一部位深度释压', '一客一清洁消毒 · 独立私密空间', '老会员可用 300 积分直接免费兑换体验 1 次']
+    },
+    {
+      id: 'act2', imgKey: 'service', tag: '品牌活动', title: '21天体态焕新打卡赛',
+      desc: '分享老师拍的课堂美照满10天，赠防滑袜 + 200积分。',
+      detail: '记录你在曲线森林的每一次优雅蜕变！凡在活动周期内，将老师在课堂上为您抓拍的训练美照（在「美图」页一键生成曲线森林红黑轻奢大片海报）分享至微信朋友圈打卡满 10 天，即可找门店客服领取曲线森林定制防滑袜 1 双 + 200 会员积分！',
+      highlights: ['专属老师课堂免费拍大片直传「美图」页', '内置高级朋友圈文案一键复制', '累计满 100 节私教课额外再赠 500 会员积分']
+    }
   ]
 };
 
@@ -954,10 +1098,17 @@ let sess = {
   tab: 'orders',
   showDemo: false,
   orderFilter: 'ALL',
-  settingSub: 'products', // products | venues | meta | contract | perms | export
+  cardSearch: '',
+  cardStatusFilter: 'ALL',
+  adminMemSearch: '',
+  adminMemTypeFilter: 'ALL',
+  settingSub: 'contract', // contract | products | membercfg | perms | meta | venues | export
   memberScope: 'mine',    // 团队长客户区分：'mine'(自己直属) | 'sub'(组员旗下) | 'all'(团队全部)
   memberActiveFilter: 'ALL',
+  teacherMemSearch: '',
+  teacherMemSort: 'default', // default | recent | totalDesc | idleFirst
   perfRankMode: 'personal', // 'personal'(个人排行) | 'team'(团队排行)
+  perfRankExpand: false,    // 个人排行默认显示前5，可折叠展开前10！
   selectedVenueId: 'v1',
   selectedDate: TODAY_STR,
   bookingSubView: 'board',
@@ -966,6 +1117,7 @@ let sess = {
   buyDraft: null,
   posterCaption: MOMENT_CAPTIONS[0],
   posterPhotoData: null,
+  selectedPhotoIdx: 0,
   // 零存储：以下饮食选择仅存活于当前页面内存，绝不写入 localStorage 或数据库
   dietGoals: ['轻盈塑形', '高蛋白紧致'],
   dietFilters: [],
@@ -1046,28 +1198,113 @@ function makeMockPayImg(amount) {
   );
 }
 
+// 渲染电子合同章（优先使用超管上传的线下印章图，否则展示带防伪编号的默认电子合同章）
+function renderContractSeal() {
+  if (db.contractSealImg) {
+    return `<div style="text-align:center;"><img src="${db.contractSealImg}" class="seal-img" alt="电子合同章" /><div style="font-size:9px;color:var(--red);margin-top:2px;">防伪编码：${db.contractSealNo||'已备案'}</div></div>`;
+  }
+  return `<div class="contract-seal">曲线森林<br/>电子合同章<br/><span style="font-size:8px;font-weight:600;">${(db.contractSealNo||'3201020088192').slice(-6)}</span></div>`;
+}
+
+// 辅助：检查生日是否处于本月（自动日历判断）
+function isBirthdayMonth(bdayStr) {
+  if (!bdayStr) return false;
+  const mon = Number(String(bdayStr).split('-')[0]);
+  return mon === (new Date().getMonth() + 1);
+}
+
+// 辅助：核心核销结算逻辑（手动核销 & 下课到点自动核销共用；不扣旧系统卡次，只记录上课事实+累计绩效+触发转介绍积分与满100节奖励）
+function settleBookingCheckin(b, isAuto = false) {
+  if (!b || b.status === 'completed') return false;
+  b.status = 'completed';
+  b.autoChecked = isAuto;
+  const t = db.teachers.find(x => x.id === b.teacherId);
+  if (t) { t.monthClasses += 1; t.totalClasses += 1; }
+  const m = db.members.find(x => x.id === b.memberId) || db.members.find(x => x.phone === b.studentPhone);
+  const v = db.venues.find(x => x.id === b.venueId);
+  const rules = db.memberPointRules || { classCheckin: 50, referralVerified: 300, milestone100: 500 };
+
+  if (m) {
+    m.monthBookings = (m.monthBookings || 0) + 1;
+    m.totalClasses = (m.totalClasses || 0) + 1;
+    m.lastVisitDaysAgo = 0;
+    const addPts = Number(rules.classCheckin) || 50;
+    m.points = (m.points || 0) + addPts;
+    if (!m.pointHistory) m.pointHistory = [];
+    m.pointHistory.unshift({ date: TODAY_STR, delta: +addPts, reason: isAuto ? '下课自动核销奖励' : '私教核销消课', note: `${b.teacherName}老师 · ${b.course}` });
+    m.classRecords.unshift({ date: b.date, time: `${minToTime(b.startMin)}-${minToTime(b.startMin+b.durMin)}`, venue: v?.name||'', teacher: b.teacherName, course: b.course, cardUsed: isAuto ? '⚡自动核销' : '✓已核销' });
+
+    // 100节里程碑自动奖励
+    if (m.totalClasses >= 100 && !m.milestone100Claimed) {
+      m.milestone100Claimed = true;
+      const bonus = Number(rules.milestone100) || 500;
+      m.points += bonus;
+      m.pointHistory.unshift({ date: TODAY_STR, delta: +bonus, reason: '🏆 累计上课满 100 节里程碑', note: '自律达人专属加赠' });
+    }
+
+    // 体验会员首次到店核销 → 核销体验卡 + 自动给推荐人发转介绍积分（防薅羊毛闭环！）
+    if (m.trialCard && !m.trialCard.used) {
+      m.trialCard.used = true;
+    }
+    if (m.referredBy && !m.referralRewarded) {
+      m.referralRewarded = true;
+      const refM = db.members.find(x => x.id === m.referredBy);
+      if (refM) {
+        const rPts = Number(rules.referralVerified) || 300;
+        refM.points = (refM.points || 0) + rPts;
+        if (!refM.pointHistory) refM.pointHistory = [];
+        refM.pointHistory.unshift({ date: TODAY_STR, delta: +rPts, reason: '🤝 转介绍好友到店核销', note: `受邀好友「${m.name}」已到店完成体验课` });
+      }
+    }
+  }
+  addOpLog(isAuto ? '自动核销' : '核销上课', `${b.studentName}（${b.teacherName}老师 · ${b.course}）${isAuto ? '下课到点自动累计课时' : '已确认上课'}`);
+  return true;
+}
+
+// ⚡ 自动核销扫描器：凡下课时间已过但老师未手动核销的预约，自动完成核销并累加本月绩效
+function runAutoCheckin(silent = true) {
+  if (!db.bookingRule?.autoCheckin) return 0;
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  let count = 0;
+  db.bookings.forEach(b => {
+    if (b.status !== 'booked') return;
+    if (b.date < TODAY_STR || (b.date === TODAY_STR && (b.startMin + b.durMin) <= nowMin)) {
+      if (settleBookingCheckin(b, true)) count++;
+    }
+  });
+  if (count > 0) {
+    saveDB();
+    if (!silent) showToast(`⚡ 已自动核销 ${count} 节已下课的预约，本月绩效已同步累加！`);
+  }
+  return count;
+}
+
 // ============================================================
 // 2. 登录与三端路由
 // ============================================================
 const END_TABS = {
   admin: [
     { id: 'orders',   icon: '📋', label: '订单审核' },
+    { id: 'cards',    icon: '💳', label: '卡项管理' },
+    { id: 'members',  icon: '👥', label: '会员管理' },
     { id: 'teachers', icon: '🧘‍♀️', label: '老师积分' },
     { id: 'booking',  icon: '📅', label: '全局约课' },
     { id: 'settings', icon: '⚙️', label: '超管设置' }
   ],
   teacher: [
-    { id: 'buy',     icon: '💳', label: '购卡开单' },
+    { id: 'buy',     icon: '💳', label: '私教购卡' },
     { id: 'booking', icon: '📅', label: '约课' },
     { id: 'members', icon: '👥', label: '会员美照' },
     { id: 'perf',    icon: '🏆', label: '绩效排行' },
     { id: 'mine',    icon: '👤', label: '我的' }
   ],
   member: [
-    { id: 'results', icon: '✨', label: '看到成果' },
-    { id: 'habits',  icon: '🥗', label: '美照习惯' },
-    { id: 'perks',   icon: '🎁', label: '积分福利' },
-    { id: 'profile', icon: '👤', label: '个人信息' }
+    { id: 'results', icon: '✨', label: '成果' },
+    { id: 'photos',  icon: '📸', label: '美图' },
+    { id: 'diet',    icon: '🥗', label: '饮食' },
+    { id: 'perks',   icon: '🎁', label: '积分' },
+    { id: 'profile', icon: '👤', label: '我的' }
   ]
 };
 
@@ -1082,7 +1319,7 @@ function submitLogin() {
     if (adm.pwd !== pwd) return showToast('密码错误');
     sess.loggedIn = true; sess.isSuperRoot = (adm.role === '超级管理员');
     sess.end = 'admin'; sess.role = adm.role; sess.userId = adm.id;
-    sess.tab = adm.role === '教学总监' ? 'teachers' : 'orders';
+    sess.tab = adm.role === '教学总监' ? 'teachers' : (adm.role === '品牌客服' ? 'cards' : 'orders');
     document.getElementById('appShell').classList.add('wide-mode');
     showToast(`欢迎进入管理终端 · ${adm.name}（${adm.role}）`); render(); return;
   }
@@ -1099,11 +1336,11 @@ function submitLogin() {
   if (mb) {
     if (mb.pwd !== pwd) return showToast('密码错误');
     sess.loggedIn = true; sess.isSuperRoot = false;
-    sess.end = 'member'; sess.role = '会员'; sess.userId = mb.id; sess.tab = 'results';
+    sess.end = 'member'; sess.role = mb.memberType || '持卡会员'; sess.userId = mb.id; sess.tab = 'results';
     document.getElementById('appShell').classList.remove('wide-mode');
     showToast(`欢迎回到曲线森林，${mb.name}`); render(); return;
   }
-  showToast('未找到该手机号/账号');
+  showToast('未找到该手机号/账号，新会员可点击下方免费注册领体验课');
 }
 
 function hqSwitchEnd(targetEnd) {
@@ -1123,6 +1360,7 @@ function hqPickTarget(id) {
 }
 
 function render() {
+  runAutoCheckin(true);
   const root = document.getElementById('appRoot');
   if (!sess.loggedIn) { root.innerHTML = renderLogin(); return; }
   let body = '';
@@ -1151,10 +1389,20 @@ function renderLogin() {
           <div class="form-group"><label class="form-label">手机号 / 账号</label><input class="form-control" id="inAcc" placeholder="请输入 11 位手机号" /></div>
           <div class="form-group" style="margin-bottom:16px;"><label class="form-label">登录密码</label><input type="password" class="form-control" id="inPwd" placeholder="请输入登录密码" onkeydown="if(event.key==='Enter')submitLogin()" /></div>
           <button class="btn btn-red btn-block" style="padding:12px;font-size:15px;border-radius:12px;box-shadow:0 6px 18px rgba(200,10,14,0.28);" onclick="submitLogin()">立即登录</button>
+
+          <!-- 新人自主注册 + 邀请码裂变入口 -->
+          <div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#FCEBEC,#FFF8F5);border:1px dashed rgba(200,10,14,0.45);display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" onclick="openTrialRegisterModal('')">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--red);">🎁 新人注册 · 免费领 1 节 1V1 体验课</div>
+              <div style="font-size:10px;color:var(--gray);margin-top:2px;">问问身边的曲线森林会员朋友要邀请码，立享专属体验资格</div>
+            </div>
+            <span class="badge b-red" style="white-space:nowrap;">去领取 ›</span>
+          </div>
+
           <div class="login-trust-row">
             <span class="login-trust-pill">✦ 1V1 大器械私教</span>
-            <span class="login-trust-pill">✦ 智能权限分流</span>
-            <span class="login-trust-pill">✦ 法律级电子签约</span>
+            <span class="login-trust-pill">✦ 全国品牌通练</span>
+            <span class="login-trust-pill">✦ AI 体态初评</span>
           </div>
         </div>
         <div class="demo-trigger" onclick="sess.showDemo=!sess.showDemo;render()">${sess.showDemo ? '收起线上测试体验账号 ▴' : '线上测试体验账号 ▾'}</div>
@@ -1162,11 +1410,13 @@ function renderLogin() {
           <div class="demo-box">
             <div style="margin-bottom:5px;">点击一键填入测试（默认密码 123456 / 超管 888888）：</div>
             <div>
-              <span class="demo-chip" onclick="fillLogin('admin','888888')">🛡️ 超级管理员 (admin)</span>
-              <span class="demo-chip" onclick="fillLogin('13600010001','123456')">💰 财务审核 (张财务)</span>
+              <span class="demo-chip" onclick="fillLogin('admin','888888')">🛡️ 超级管理员</span>
+              <span class="demo-chip" onclick="fillLogin('13600010001','123456')">💰 财务 (张财务)</span>
+              <span class="demo-chip" onclick="fillLogin('13600010003','123456')">🎧 客服·卡项 (周客服)</span>
               <span class="demo-chip" onclick="fillLogin('13900010001','123456')">🧘‍♀️ 团队长 (林溪)</span>
               <span class="demo-chip" onclick="fillLogin('13900010002','123456')">🧘‍♀️ 资深老师 (苏婉)</span>
-              <span class="demo-chip" onclick="fillLogin('13800016621','123456')">👤 会员端 (王诗涵)</span>
+              <span class="demo-chip" onclick="fillLogin('13800016621','123456')">👤 持卡会员 (王诗涵)</span>
+              <span class="demo-chip" onclick="fillLogin('13800019988','123456')">🎫 体验会员 (赵小暖)</span>
             </div>
             <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;">
               <span>数据自动保存于本地</span>
@@ -1182,7 +1432,7 @@ function renderHQBar() {
   let sel = '';
   if (sess.end === 'admin') sel = `<select class="hq-sel" onchange="hqPickTarget(this.value)">${db.admins.map(a => `<option value="${a.id}" ${a.id===sess.userId?'selected':''}>模拟岗位：${a.role}(${a.name})</option>`).join('')}</select>`;
   else if (sess.end === 'teacher') sel = `<select class="hq-sel" onchange="hqPickTarget(this.value)">${db.teachers.map(t => `<option value="${t.id}" ${t.id===sess.userId?'selected':''}>模拟老师：${t.name}(${t.title})</option>`).join('')}</select>`;
-  else sel = `<select class="hq-sel" onchange="hqPickTarget(this.value)">${db.members.map(m => `<option value="${m.id}" ${m.id===sess.userId?'selected':''}>模拟会员：${m.name}</option>`).join('')}</select>`;
+  else sel = `<select class="hq-sel" onchange="hqPickTarget(this.value)">${db.members.map(m => `<option value="${m.id}" ${m.id===sess.userId?'selected':''}>模拟会员：${m.name}(${m.memberType||'持卡会员'})</option>`).join('')}</select>`;
   return `
     <div class="hq-bar">
       <div class="hq-pills">
@@ -1205,7 +1455,7 @@ function renderTopbar() {
             <div class="brand-logo-wrap"><img src="${LOGO_DARK}" alt="曲线森林" /></div>
             <div>
               <div class="top-title">曲线森林普拉提·私教云 · ${adm.role}</div>
-              <div class="top-sub">${adm.name} · 全国 ${db.venues.length} 场馆 / ${db.teachers.length} 老师 / ${db.members.length} 会员</div>
+              <div class="top-sub">${adm.name} · ${db.brands.length} 品牌 / ${db.teachers.length} 老师 / ${db.members.length} 会员 / ${db.cards.length} 卡项</div>
             </div>
           </div>
           <div style="display:flex;gap:6px;">
@@ -1217,7 +1467,6 @@ function renderTopbar() {
   }
   if (sess.end === 'teacher') {
     const t = db.teachers.find(x => x.id === sess.userId) || db.teachers[0];
-    const v = db.venues.find(x => x.id === t.venueId);
     return `
       <header class="topbar teacher-theme">
         <div class="topbar-row">
@@ -1225,7 +1474,7 @@ function renderTopbar() {
             ${renderTeacherAvatar(t, false)}
             <div>
               <div class="top-title">老师助手 · ${t.name}（${t.title}）</div>
-              <div class="top-sub">${t.team} · ${v?.city||''}${v?.name||''}</div>
+              <div class="top-sub">${t.brand||'曲线森林'} · ${t.team}</div>
             </div>
           </div>
           <button class="top-pill" onclick="logout()">退出</button>
@@ -1233,24 +1482,25 @@ function renderTopbar() {
       </header>`;
   }
   const m = db.members.find(x => x.id === sess.userId) || db.members[0];
-  const totalRem = m.cards.reduce((a, c) => a + (c.remaining || 0), 0);
+  const isTrial = m.memberType === '体验会员';
   return `
     <header class="topbar">
       <div class="topbar-row">
         <div class="brand-row">
           <div class="brand-logo-wrap"><img src="${LOGO_BADGE}" alt="曲线森林" /></div>
           <div>
-            <div class="top-title">${m.name} · 曲线森林会员</div>
-            <div class="top-sub">手机号 ${m.phone} · 全国通卡</div>
+            <div class="top-title">${m.name} <span class="badge" style="background:${isTrial?'var(--gold)':'var(--red)'};color:#fff;font-size:10px;vertical-align:middle;">${m.memberType||'持卡会员'}</span></div>
+            <div class="top-sub">归属品牌：${m.brand||'曲线森林'} · 全国通练</div>
           </div>
         </div>
         <button class="top-pill" onclick="logout()">退出</button>
       </div>
+      <!-- 80% 透明原则：不显示剩余卡次，展示累计上课与活跃成就 -->
       <div class="kpi-4">
-        <div class="kpi-dark"><div class="kpi-dark-num">${totalRem}</div><div class="kpi-dark-lbl">剩余课时</div></div>
-        <div class="kpi-dark"><div class="kpi-dark-num">${m.monthBookings}</div><div class="kpi-dark-lbl">本月约课</div></div>
+        <div class="kpi-dark"><div class="kpi-dark-num">${m.totalClasses||0}</div><div class="kpi-dark-lbl">累计上课(节)</div></div>
+        <div class="kpi-dark"><div class="kpi-dark-num">${m.monthBookings||0}</div><div class="kpi-dark-lbl">本月约课</div></div>
         <div class="kpi-dark"><div class="kpi-dark-num">${(m.photos||[]).length}</div><div class="kpi-dark-lbl">课堂美照</div></div>
-        <div class="kpi-dark"><div class="kpi-dark-num">${m.points}</div><div class="kpi-dark-lbl">会员积分</div></div>
+        <div class="kpi-dark"><div class="kpi-dark-num">${m.points||0}</div><div class="kpi-dark-lbl">会员积分</div></div>
       </div>
     </header>`;
 }
@@ -1327,21 +1577,135 @@ function renderAdminEnd() {
       </div>`;
   }
 
+  // ★ 新增独立模块 1：💳 卡项管理（客服高频专用：改有效期/延期 · 改次数补课 · 退卡残值核算 · 一人多卡）
+  if (sess.tab === 'cards') {
+    const q = (sess.cardSearch || '').trim().toLowerCase();
+    const sf = sess.cardStatusFilter || 'ALL';
+    const list = (db.cards || []).filter(c => {
+      if (sf !== 'ALL' && c.status !== sf) return false;
+      if (q && !c.memberName.toLowerCase().includes(q) && !c.phone.includes(q) && !c.productName.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const activeCnt = (db.cards || []).filter(c => c.status === '生效中').length;
+    const refundedCnt = (db.cards || []).filter(c => c.status === '已退卡').length;
+    return `
+      <div class="kpi-3">
+        <div class="stat-box"><div class="stat-num">${activeCnt}</div><div class="stat-lbl">生效中卡项</div></div>
+        <div class="stat-box"><div class="stat-num dark">${(db.cards||[]).length}</div><div class="stat-lbl">历史总卡项(一人可多卡)</div></div>
+        <div class="stat-box"><div class="stat-num">${refundedCnt}</div><div class="stat-lbl">已退卡记录</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>💳 卡项管理中心（客服专用 · 订单财务审核后自动生成）</span>
+          <button class="btn btn-black btn-sm" onclick="exportCardsCsv()">📥 导出卡项明细表</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+          <input class="form-control" style="flex:1;min-width:160px;padding:6px 10px;font-size:12px;" placeholder="🔍 搜会员姓名 / 手机号 / 卡名..." value="${sess.cardSearch}" oninput="sess.cardSearch=this.value;render()" />
+          ${[['ALL','全部'],['生效中','生效中'],['已退卡','已退卡']].map(([k,l]) =>
+            `<button class="sub-tab ${sf===k?'active':''}" style="padding:4px 10px;font-size:11px;" onclick="sess.cardStatusFilter='${k}';render()">${l}</button>`
+          ).join('')}
+        </div>
+        <div class="tbl-wrap"><table class="dtbl">
+          <thead><tr><th>会员 / 手机</th><th>卡项名称 / 关联订单</th><th>剩余 / 总节数</th><th>有效期至</th><th>实付金额</th><th>状态</th><th>客服高频操作</th></tr></thead>
+          <tbody>
+            ${list.map(c => {
+              const stCls = c.status === '生效中' ? 'b-green' : (c.status === '已退卡' ? 'b-red' : 'b-gray');
+              return `
+                <tr>
+                  <td><b>${c.memberName}</b><br/><span style="font-size:11px;color:var(--muted);">${c.phone}</span></td>
+                  <td><b>${c.productName}</b> <span class="badge b-dark" style="font-size:10px;">${c.cardType}</span><br/><span style="font-size:10px;color:var(--muted);">单号 ${c.orderId||'手动'}</span></td>
+                  <td><b style="color:var(--red);font-size:15px;">${c.remaining}</b> / ${c.total} 节</td>
+                  <td><b>${c.expireDate}</b><br/><span style="font-size:10px;color:var(--muted);">开卡 ${c.startDate||TODAY_STR}</span></td>
+                  <td>¥${(c.paidAmount||0).toLocaleString()}</td>
+                  <td><span class="badge ${stCls}">${c.status}</span></td>
+                  <td>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                      ${c.status==='生效中' ? `
+                        <button class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11px;" onclick="openCardExtendModal('${c.id}')">📅 改有效期</button>
+                        <button class="btn btn-black btn-sm" style="padding:3px 7px;font-size:11px;" onclick="openCardSessionsModal('${c.id}')">± 改次数</button>
+                        <button class="btn btn-danger btn-sm" style="padding:3px 7px;font-size:11px;" onclick="openCardRefundModal('${c.id}')">退卡</button>
+                      ` : ''}
+                      <button class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11px;" onclick="openCardLogsModal('${c.id}')">日志(${(c.logs||[]).length})</button>
+                    </div>
+                  </td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px;">暂无匹配卡项</td></tr>'}
+          </tbody>
+        </table></div>
+      </div>`;
+  }
+
+  // ★ 新增独立模块 2：👥 简约会员管理（总部管控人-师关系、换老师、录老客、改会员端数据与兑换兑付）
+  if (sess.tab === 'members') {
+    const q = (sess.adminMemSearch || '').trim().toLowerCase();
+    const tf = sess.adminMemTypeFilter || 'ALL';
+    const list = db.members.filter(m => {
+      if (tf !== 'ALL' && (m.memberType || '持卡会员') !== tf) return false;
+      if (q && !m.name.toLowerCase().includes(q) && !m.phone.includes(q)) return false;
+      return true;
+    });
+    const holdCnt = db.members.filter(m => (m.memberType||'持卡会员') === '持卡会员').length;
+    const trialCnt = db.members.filter(m => m.memberType === '体验会员').length;
+    return `
+      <div class="kpi-3">
+        <div class="stat-box"><div class="stat-num">${db.members.length}</div><div class="stat-lbl">全国在册会员</div></div>
+        <div class="stat-box"><div class="stat-num dark">${holdCnt}</div><div class="stat-lbl">持卡会员(有合同)</div></div>
+        <div class="stat-box"><div class="stat-num">${trialCnt}</div><div class="stat-lbl">体验会员(待转化)</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>👥 简约会员管理（核心三要素：姓名手机 / 关联老师 / 所在品牌 · 支持一键换老师）</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-black btn-sm" onclick="exportMembersCsv()">📥 导出会员表</button>
+            <button class="btn btn-red btn-sm" onclick="openAddOldMemberModal()">+ 录入老会员/新会员</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+          <input class="form-control" style="flex:1;min-width:160px;padding:6px 10px;font-size:12px;" placeholder="🔍 搜会员姓名 / 手机号..." value="${sess.adminMemSearch}" oninput="sess.adminMemSearch=this.value;render()" />
+          ${[['ALL','全部'],['持卡会员','持卡会员'],['体验会员','体验会员']].map(([k,l]) =>
+            `<button class="sub-tab ${tf===k?'active':''}" style="padding:4px 10px;font-size:11px;" onclick="sess.adminMemTypeFilter='${k}';render()">${l}</button>`
+          ).join('')}
+        </div>
+        <div class="tbl-wrap"><table class="dtbl">
+          <thead><tr><th>会员姓名 / 手机号</th><th>身份状态</th><th>所在品牌</th><th>关联服务老师</th><th>生日 / 累计上课</th><th>积分 / 兑换待兑</th><th>操作</th></tr></thead>
+          <tbody>
+            ${list.map(m => {
+              const t = db.teachers.find(x => x.id === m.teacherId);
+              const pendingRd = (m.redeemHistory || []).filter(r => r.status === '待客服兑付').length;
+              return `
+                <tr>
+                  <td><b>${m.name}</b><br/><span style="font-size:11px;color:var(--muted);">${m.phone}</span></td>
+                  <td><span class="badge ${m.memberType==='体验会员'?'b-gold':'b-red'}">${m.memberType||'持卡会员'}</span></td>
+                  <td><b>${m.brand||'曲线森林'}</b></td>
+                  <td><b>${t ? t.name + '老师' : '未分配'}</b><br/><button class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:10px;margin-top:2px;" onclick="openChangeMemberTeacherModal('${m.id}')">⇄ 更换老师</button></td>
+                  <td>🎂 ${m.birthday||'未填'}<br/><span style="font-size:11px;color:var(--gray);">累计 <b>${m.totalClasses||0}</b> 节</span></td>
+                  <td><b style="color:var(--red);">${m.points||0}</b> 分${pendingRd?`<br/><span class="badge b-gold" style="font-size:10px;">${pendingRd}笔待兑付</span>`:''}</td>
+                  <td>
+                    <button class="btn btn-black btn-sm" onclick="openEditMemberAdminModal('${m.id}')">编辑会员端数据</button>
+                  </td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table></div>
+      </div>`;
+  }
+
   if (sess.tab === 'teachers') {
     return `
       <div class="card">
         <div class="card-title">
-          <span>🧘‍♀️ 老师与团队长档案（支持头像上传 · 绩效导出 · 教学积分）</span>
+          <span>🧘‍♀️ 老师与团队长档案（含所在品牌 · 积分更新时间提醒 · 绩效导出）</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-black btn-sm" onclick="exportSalaryCsv()">📥 导出工资绩效表</button>
             <button class="btn btn-red btn-sm" onclick="openAddTeacherModal()">+ 录入新老师</button>
           </div>
         </div>
         <div class="tbl-wrap"><table class="dtbl">
-          <thead><tr><th>头像 / 老师 / 职称</th><th>归属团队 / 场馆</th><th>入职 / 工龄</th><th>授权证书</th><th>当月/累计业绩</th><th>当月/累计授课</th><th>教学积分</th><th>操作</th></tr></thead>
+          <thead><tr><th>头像 / 老师 / 职称</th><th>所在品牌 / 所在组</th><th>入职 / 工龄</th><th>当月/累计业绩</th><th>当月/累计授课</th><th>教学积分 / 最后更新时间</th><th>操作</th></tr></thead>
           <tbody>
             ${db.teachers.map(t => {
-              const v = db.venues.find(x => x.id === t.venueId);
+              const updStr = t.pointsUpdatedAt || '';
+              const stale = !updStr || ((Date.now() - new Date(updStr.slice(0,10)+'T00:00:00').getTime()) / 86400000 > 30);
               return `
                 <tr>
                   <td>
@@ -1350,15 +1714,19 @@ function renderAdminEnd() {
                       <div><b>${t.name}</b><br/><span class="badge ${t.title==='团队长'?'b-red':'b-dark'}" style="font-size:10px;">${t.title}</span></div>
                     </div>
                   </td>
-                  <td>${t.team}<br/><span style="font-size:11px;color:var(--muted);">${v?.name||''}</span></td>
+                  <td><span class="badge b-red" style="font-size:10px;">${t.brand||'曲线森林'}</span><br/><span style="font-size:11px;color:var(--gray);">${t.team}</span></td>
                   <td>${t.hireDate}<br/><span style="font-size:11px;color:var(--gray);">${calcTenure(t.hireDate)}</span></td>
-                  <td><span class="badge b-gold">${t.certs.length} 本授权</span></td>
                   <td><b style="color:var(--red);">¥${t.monthSales.toLocaleString()}</b><br/><span style="font-size:11px;color:var(--muted);">累 ¥${t.totalSales.toLocaleString()}</span></td>
                   <td><b>${t.monthClasses} 节</b><br/><span style="font-size:11px;color:var(--muted);">累 ${t.totalClasses} 节</span></td>
-                  <td><b style="font-size:15px;color:var(--gold);">${t.teachingPoints}</b> 分</td>
+                  <td>
+                    <b style="font-size:15px;color:var(--gold);">${t.teachingPoints}</b> 分
+                    <div style="font-size:10px;color:${stale?'var(--red)':'var(--muted)'};margin-top:2px;">
+                      ${updStr ? `更新：${updStr}` : '尚未更新'} ${stale ? '<span class="badge b-gold" style="font-size:9px;">待本月更新</span>' : ''}
+                    </div>
+                  </td>
                   <td>
                     <div style="display:flex;gap:4px;">
-                      <button class="btn btn-black btn-sm" onclick="openTeacherAdminDetail('${t.id}')">详情/改头像/积分</button>
+                      <button class="btn btn-black btn-sm" onclick="openTeacherAdminDetail('${t.id}')">详情/改积分</button>
                       <button class="btn btn-danger btn-sm" onclick="deleteTeacher('${t.id}')">删</button>
                     </div>
                   </td>
@@ -1374,12 +1742,13 @@ function renderAdminEnd() {
   const sub = sess.settingSub;
   return `
     <div class="sub-tabs">
-      <button class="sub-tab ${sub==='export'?'active':''}" onclick="sess.settingSub='export';render()">📥 数据导出中心</button>
+      <button class="sub-tab ${sub==='contract'?'active':''}" onclick="sess.settingSub='contract';render()">📝 电子合同与印章</button>
+      <button class="sub-tab ${sub==='products'?'active':''}" onclick="sess.settingSub='products';render()">💳 私教产品图</button>
+      <button class="sub-tab ${sub==='membercfg'?'active':''}" onclick="sess.settingSub='membercfg';render()">👤 会员端与积分配置</button>
+      <button class="sub-tab ${sub==='venues'?'active':''}" onclick="sess.settingSub='venues';render()">🏠 场馆与体验类型</button>
       <button class="sub-tab ${sub==='perms'?'active':''}" onclick="sess.settingSub='perms';render()">👥 团队长与权限</button>
-      <button class="sub-tab ${sub==='contract'?'active':''}" onclick="sess.settingSub='contract';render()">📝 电子合同定制</button>
-      <button class="sub-tab ${sub==='products'?'active':''}" onclick="sess.settingSub='products';render()">💳 私教产品</button>
-      <button class="sub-tab ${sub==='meta'?'active':''}" onclick="sess.settingSub='meta';render()">🎓 证书/职称/头像</button>
-      <button class="sub-tab ${sub==='venues'?'active':''}" onclick="sess.settingSub='venues';render()">🏠 场馆与体验</button>
+      <button class="sub-tab ${sub==='meta'?'active':''}" onclick="sess.settingSub='meta';render()">🎓 品牌/证书/职称</button>
+      <button class="sub-tab ${sub==='export'?'active':''}" onclick="sess.settingSub='export';render()">📥 数据导出中心</button>
     </div>
     ${renderAdminSettingsSub(sub)}`;
 }
@@ -1390,7 +1759,7 @@ function renderAdminSettingsSub(sub) {
       <div class="card">
         <div class="card-title"><span>📥 管理端全量数据导出中心（Excel / CSV 格式，直接用于发工资与绩效核算）</span></div>
         <div class="list-item">
-          <div><b>1. 老师绩效与工资核算汇总表</b><div style="font-size:11px;color:var(--gray);">含职称、团队、工龄、本月/累计收款业绩、本月/累计授课节数、单节课时费、预计课时工资、教学积分</div></div>
+          <div><b>1. 老师绩效与工资核算汇总表</b><div style="font-size:11px;color:var(--gray);">含所在品牌、职称、团队、工龄、本月/累计收款业绩、授课节数、预计课时工资、教学积分及更新时间</div></div>
           <button class="btn btn-red btn-sm" onclick="exportSalaryCsv()">导出 Excel</button>
         </div>
         <div class="list-item">
@@ -1398,36 +1767,94 @@ function renderAdminSettingsSub(sub) {
           <button class="btn btn-black btn-sm" onclick="exportOrdersCsv()">导出 Excel</button>
         </div>
         <div class="list-item">
-          <div><b>3. 教室约课与消课明细表</b><div style="font-size:11px;color:var(--gray);">含上课日期、起止时间、场馆教室、服务老师、会员、课程类型、消课状态</div></div>
+          <div><b>3. 独立卡项管理明细表（客服专用）</b><div style="font-size:11px;color:var(--gray);">含会员一人多卡明细、总节数、剩余节数、有效期、实付金额、退卡/补课状态</div></div>
+          <button class="btn btn-black btn-sm" onclick="exportCardsCsv()">导出 Excel</button>
+        </div>
+        <div class="list-item">
+          <div><b>4. 教室约课与自动核销明细表</b><div style="font-size:11px;color:var(--gray);">含上课日期、起止时间、场馆教室、服务老师、会员、课程类型、手动/自动核销状态</div></div>
           <button class="btn btn-black btn-sm" onclick="exportBookingsCsv()">导出 Excel</button>
         </div>
         <div class="list-item">
-          <div><b>4. 全国会员档案与卡包余课表</b><div style="font-size:11px;color:var(--gray);">含会员姓名、手机号、归属场馆、专属老师、活跃天数、当前持卡与剩余节数、积分</div></div>
+          <div><b>5. 全国简约会员档案表</b><div style="font-size:11px;color:var(--gray);">含会员姓名、手机号、身份状态(体验/持卡)、所在品牌、关联老师、生日、累计上课、积分</div></div>
           <button class="btn btn-black btn-sm" onclick="exportMembersCsv()">导出 Excel</button>
         </div>
         <div class="list-item">
-          <div><b>5. 老师教学积分加减流水表</b><div style="font-size:11px;color:var(--gray);">含每位老师的全部加扣分日期、分值、活动类型与备注明细</div></div>
+          <div><b>6. 老师教学积分加减流水表</b><div style="font-size:11px;color:var(--gray);">含每位老师的全部加扣分时间、分值、活动类型与备注明细</div></div>
           <button class="btn btn-black btn-sm" onclick="exportTeacherPointsCsv()">导出 Excel</button>
         </div>
+      </div>`;
+  }
+
+  if (sub === 'membercfg') {
+    const r = db.memberPointRules || { classCheckin: 50, referralVerified: 300, milestone100: 500, referralCashDesc: '' };
+    return `
+      <div class="card">
+        <div class="card-title"><span>🎯 会员积分算法与转介绍奖励配置（超管可改）</span></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">每核销 1 节课赠送积分</label><input type="number" class="form-control" id="mrClass" value="${r.classCheckin}" /></div>
+          <div class="form-group"><label class="form-label">转介绍好友到店核销赠送积分</label><input type="number" class="form-control" id="mrRef" value="${r.referralVerified}" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">累计满 100 节里程碑赠送积分</label><input type="number" class="form-control" id="mr100" value="${r.milestone100}" /></div>
+          <div class="form-group"><label class="form-label">下课到点自动核销开关</label><select class="form-control" id="mrAuto"><option value="1" ${db.bookingRule?.autoCheckin?'selected':''}>✅ 开启（到点未核销自动累加课时）</option><option value="0" ${!db.bookingRule?.autoCheckin?'selected':''}>关闭（仅手动核销）</option></select></div>
+        </div>
+        <div class="form-group"><label class="form-label">转介绍活动奖励文案（支持按节点动态调 100/200/300 元现金政策）</label><input class="form-control" id="mrDesc" value="${r.referralCashDesc}" /></div>
+        <button class="btn btn-red btn-block" onclick="saveMemberRules()">保存会员积分与自动核销配置</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🎁 会员积分兑换商品管理</span><button class="btn btn-black btn-sm" onclick="openRedeemItemModal(null)">+ 新增兑换品</button></div>
+        ${(db.redeemCatalog||[]).map(rw => `
+          <div class="list-item">
+            <div><b>${rw.name}</b> <span class="badge b-red">${rw.pts} 积分</span><div style="font-size:11px;color:var(--gray);">${rw.desc||''}</div></div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-ghost btn-sm" onclick="openRedeemItemModal('${rw.id}')">修改</button>
+              <button class="btn btn-danger btn-sm" onclick="if(confirm('删除该兑换项？')){db.redeemCatalog=db.redeemCatalog.filter(x=>x.id!=='${rw.id}');saveDB();render();}">删</button>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>✨ 会员端品牌活动图文配置（点击展示详情页）</span><button class="btn btn-red btn-sm" onclick="openActivityEditModal(null)">+ 新增品牌活动</button></div>
+        ${(db.activities||[]).map(act => `
+          <div class="list-item">
+            <div><span class="badge b-red">${act.tag}</span> <b>${act.title}</b><div style="font-size:11px;color:var(--gray);margin-top:2px;">${act.desc}</div></div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-ghost btn-sm" onclick="openActivityEditModal('${act.id}')">编辑图文</button>
+              <button class="btn btn-danger btn-sm" onclick="if(confirm('删除该活动？')){db.activities=db.activities.filter(x=>x.id!=='${act.id}');saveDB();render();}">删</button>
+            </div>
+          </div>`).join('')}
       </div>`;
   }
 
   if (sub === 'contract') {
     return `
       <div class="card">
-        <div class="card-title"><span>📝 法律级电子合同模板自定义（超管最高权限）</span><button class="btn btn-ghost btn-sm" onclick="if(confirm('恢复默认严谨法律合同模板？')){db.contractTemplate=DEFAULT_LEGAL_CONTRACT;saveDB();render();}">恢复默认范本</button></div>
+        <div class="card-title"><span>📝 法律级电子合同模板与「电子合同章」配置</span><button class="btn btn-ghost btn-sm" onclick="if(confirm('恢复默认严谨法律合同模板？')){db.contractTemplate=DEFAULT_LEGAL_CONTRACT;saveDB();render();}">恢复默认范本</button></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:12px;background:var(--paper);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;flex-wrap:wrap;">
+          ${renderContractSeal()}
+          <div style="flex:1;min-width:200px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px;">🔴 电子合同章（上传线下实体刻章图 · 带防伪编号）</div>
+            <div style="font-size:11px;color:var(--gray);margin-bottom:7px;">建议先线下正规刻制合同专用章并扫描透明底图上传，上传后所有新签与历史打印合同自动盖此章。</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-red btn-sm" onclick="document.getElementById('sealFileIn').click()">📷 上传电子合同章图片</button>
+              ${db.contractSealImg ? `<button class="btn btn-ghost btn-sm" onclick="db.contractSealImg='';saveDB();render();showToast('已恢复默认电子合同章')">恢复默认章</button>` : ''}
+            </div>
+            <input type="file" id="sealFileIn" accept="image/*" style="display:none;" onchange="uploadContractSeal(event)" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">乙方（签约主体公司名称，可修改）</label><input class="form-control" id="cfgCompany" value="${db.brandCompany}" /></div>
+          <div class="form-group"><label class="form-label">电子合同章防伪编号</label><input class="form-control" id="cfgSealNo" value="${db.contractSealNo||''}" placeholder="输入公安备案13位防伪码" /></div>
+        </div>
         <div style="font-size:11px;color:var(--gray);background:var(--mist);padding:8px 10px;border-radius:10px;margin-bottom:10px;">
-          可用动态字段（开卡时自动替换真实订单数据）：<code>{{会员姓名}}</code> <code>{{产品名称}}</code> <code>{{卡项类型}}</code> <code>{{购买数量}}</code> <code>{{总节数}}</code> <code>{{单价}}</code> <code>{{合计金额}}</code> <code>{{有效期天数}}</code> <code>{{随单赠品}}</code> <code>{{服务老师}}</code> <code>{{收款老师}}</code> <code>{{服务场馆}}</code>
+          可用动态字段（购卡签约时自动替换真实订单信息）：<code>{{会员姓名}}</code> <code>{{产品名称}}</code> <code>{{卡项类型}}</code> <code>{{购买数量}}</code> <code>{{总节数}}</code> <code>{{单价}}</code> <code>{{合计金额}}</code> <code>{{有效期天数}}</code> <code>{{随单赠品}}</code> <code>{{服务老师}}</code> <code>{{收款老师}}</code> <code>{{服务场馆}}</code>
         </div>
         <div class="form-group">
-          <label class="form-label">乙方（签约主体公司名称）</label>
-          <input class="form-control" id="cfgCompany" value="${db.brandCompany}" />
+          <label class="form-label">电子合同正文条款（上部基本信息自动生成，下方正文可自由定制替换）</label>
+          <textarea class="form-control" id="cfgContractTpl" rows="12" style="font-size:12px;line-height:1.7;">${db.contractTemplate}</textarea>
         </div>
-        <div class="form-group">
-          <label class="form-label">电子合同完整法律条款正文（可自由增删修改）</label>
-          <textarea class="form-control" id="cfgContractTpl" rows="13" style="font-size:12px;line-height:1.7;">${db.contractTemplate}</textarea>
-        </div>
-        <button class="btn btn-red btn-block" onclick="saveContractTpl()">保存电子合同模板（立即对新开单生效）</button>
+        <button class="btn btn-red btn-block" onclick="saveContractTpl()">保存签约主体、电子合同章编号与条款模板</button>
       </div>`;
   }
 
@@ -1476,6 +1903,17 @@ function renderAdminSettingsSub(sub) {
 
   if (sub === 'meta') {
     return `
+      <div class="card">
+        <div class="card-title"><span>🏷️ 归属品牌管理（支持多品牌/番号，老师与会员共用）</span><button class="btn btn-red btn-sm" onclick="addBrandName()">+ 新增品牌</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${(db.brands||['曲线森林']).map((br, idx) => `
+            <span class="badge b-red" style="padding:6px 11px;display:inline-flex;align-items:center;gap:6px;">
+              <span style="cursor:pointer;" onclick="editBrandName(${idx})">${br} ✏️</span>
+              <span style="cursor:pointer;" onclick="deleteBrandName(${idx})">×</span>
+            </span>`).join('')}
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title"><span>🖼️ 老师统一默认头像设置</span></div>
         <div style="display:flex;align-items:center;gap:12px;">
@@ -1558,18 +1996,259 @@ function renderAdminSettingsSub(sub) {
         </div>`).join('')}
     </div>
     <div class="card">
-      <div class="card-title"><span>✨ 体验类型管理（点击修改或删除）</span><button class="btn btn-black btn-sm" onclick="addExpType()">+ 添加体验类型</button></div>
+      <div class="card-title"><span>✨ 课程与体验类型管理（超管修改后，约课端下拉框直接同步调用！）</span><button class="btn btn-black btn-sm" onclick="addExpType()">+ 添加课程/体验类型</button></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${db.experienceTypes.map((e,i)=>`<span class="badge b-red" style="padding:5px 10px;display:inline-flex;gap:6px;"><span style="cursor:pointer;" onclick="editExpType(${i})">${e} ✏️</span><span style="cursor:pointer;" onclick="if(confirm('删除「${e}」？')){db.experienceTypes.splice(${i},1);saveDB();render();}">×</span></span>`).join('')}
+        ${(db.courseTypes||[]).map((e,i)=>`<span class="badge b-red" style="padding:5px 10px;display:inline-flex;gap:6px;"><span style="cursor:pointer;" onclick="editExpType(${i})">${e} ✏️</span><span style="cursor:pointer;" onclick="if(db.courseTypes.length<=1)return showToast('至少保留一项');if(confirm('删除「${e}」？')){db.courseTypes.splice(${i},1);saveDB();render();}">×</span></span>`).join('')}
       </div>
     </div>`;
 }
 
-// --- 超管各类增删改函数 ---
+// --- 超管各类增删改函数 + 卡项管理 + 简约会员管理 + 会员端配置 ---
 function saveContractTpl() {
   db.brandCompany = document.getElementById('cfgCompany').value.trim() || db.brandCompany;
+  db.contractSealNo = document.getElementById('cfgSealNo').value.trim() || db.contractSealNo;
   db.contractTemplate = document.getElementById('cfgContractTpl').value;
-  saveDB(); showToast('✅ 电子合同法律模板已保存并立即生效！');
+  saveDB(); render(); showToast('✅ 签约主体、电子合同章编号与合同模板已保存并立即生效！');
+}
+function uploadContractSeal(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { db.contractSealImg = r.result; saveDB(); render(); showToast('✅ 电子合同章图片已上传并写死生效！'); };
+  r.readAsDataURL(f);
+}
+function addBrandName() { const n = prompt('输入新增品牌名称：'); if (n && n.trim()) { db.brands.push(n.trim()); saveDB(); render(); } }
+function editBrandName(idx) {
+  const n = prompt('修改品牌名称：', db.brands[idx]);
+  if (n && n.trim()) {
+    const old = db.brands[idx]; db.brands[idx] = n.trim();
+    db.teachers.forEach(t => { if (t.brand === old) t.brand = n.trim(); });
+    db.members.forEach(m => { if (m.brand === old) m.brand = n.trim(); });
+    saveDB(); render();
+  }
+}
+function deleteBrandName(idx) { if (db.brands.length <= 1) return showToast('至少保留一个品牌'); if (confirm(`确定删除品牌「${db.brands[idx]}」？`)) { db.brands.splice(idx, 1); saveDB(); render(); } }
+
+// --- 💳 独立卡项管理操作（改有效期 / 改次数补课 / 退卡核算残值 / 日志）---
+function getCurrentOpName() {
+  if (sess.end === 'admin') return db.admins.find(a => a.id === sess.userId)?.name || '管理员';
+  return db.teachers.find(t => t.id === sess.userId)?.name || '老师';
+}
+function openCardExtendModal(cid) {
+  const c = db.cards.find(x => x.id === cid); if (!c) return;
+  openModal(`📅 修改有效期 · ${c.memberName}`, `
+    <div style="font-size:12px;background:var(--paper);padding:10px;border-radius:10px;margin-bottom:10px;">
+      <b>${c.productName}</b>（余 ${c.remaining}/${c.total} 节）· 当前有效期至 <b>${c.expireDate}</b>
+    </div>
+    <div class="form-group"><label class="form-label">新有效期截止日期</label><input type="date" class="form-control" id="ceDate" value="${c.expireDate}" /></div>
+    <div class="form-group"><label class="form-label">延期/修改原因备注</label><input class="form-control" id="ceNote" value="客户申请顺延有效期" /></div>
+    <button class="btn btn-red btn-block" onclick="submitCardExtend('${c.id}')">确认更新有效期</button>
+  `);
+}
+function submitCardExtend(cid) {
+  const c = db.cards.find(x => x.id === cid);
+  const nd = document.getElementById('ceDate').value, note = document.getElementById('ceNote').value.trim();
+  if (!nd) return showToast('请选择日期');
+  const old = c.expireDate; c.expireDate = nd;
+  c.logs = c.logs || []; c.logs.unshift({ time: NOW_TS(), op: getCurrentOpName(), action: '修改有效期', note: `${old} → ${nd}（${note||'客服操作'}）` });
+  saveDB(); closeModal('commonModal'); render(); showToast(`✅ 「${c.memberName}」有效期已改至 ${nd}`);
+}
+function openCardSessionsModal(cid) {
+  const c = db.cards.find(x => x.id === cid); if (!c) return;
+  openModal(`± 修改剩余次数 · ${c.memberName}`, `
+    <div style="font-size:12px;background:var(--paper);padding:10px;border-radius:10px;margin-bottom:10px;">
+      <b>${c.productName}</b> · 当前剩余 <b style="color:var(--red);">${c.remaining}</b> / ${c.total} 节（如客诉补课可直接加次数，无需另开合同）
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">调整方向</label><select class="form-control" id="csSign"><option value="1">+ 增加次数(补课)</option><option value="-1">- 扣减次数</option></select></div>
+      <div class="form-group"><label class="form-label">调整节数</label><input type="number" min="1" class="form-control" id="csNum" value="1" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">调整原因 *</label><input class="form-control" id="csNote" value="客诉安抚补赠 1 节课时" /></div>
+    <button class="btn btn-red btn-block" onclick="submitCardSessions('${c.id}')">确认修改次数</button>
+  `);
+}
+function submitCardSessions(cid) {
+  const c = db.cards.find(x => x.id === cid);
+  const delta = Number(document.getElementById('csSign').value) * Math.max(1, Number(document.getElementById('csNum').value)||1);
+  const note = document.getElementById('csNote').value.trim() || '客服调课';
+  c.remaining = Math.max(0, c.remaining + delta);
+  if (delta > 0) c.total += delta;
+  c.logs = c.logs || []; c.logs.unshift({ time: NOW_TS(), op: getCurrentOpName(), action: delta>0?'补课加次':'手动减次', note: `${delta>0?'+'+delta:delta}节（余${c.remaining}节）· ${note}` });
+  saveDB(); closeModal('commonModal'); render(); showToast(`✅ 卡项次数已调整 ${delta>0?'+'+delta:delta} 节`);
+}
+function openCardRefundModal(cid) {
+  const c = db.cards.find(x => x.id === cid); if (!c) return;
+  const used = Math.max(0, c.total - c.remaining);
+  const unitEst = c.total > 0 ? Math.round((c.paidAmount || 0) / c.total) : 0;
+  const rawRemVal = Math.max(0, (c.paidAmount || 0) - used * unitEst);
+  const fee15 = Math.round((c.paidAmount || 0) * 0.15);
+  const suggestRefund = Math.max(0, rawRemVal - fee15);
+  openModal(`⚠️ 办理退卡与残值核算 · ${c.memberName}`, `
+    <div style="font-size:12px;background:#FCEBEC;border:1px solid #F0C5C7;padding:11px;border-radius:10px;line-height:1.8;margin-bottom:10px;">
+      <div><b>卡项：</b>${c.productName}（实付 ¥${c.paidAmount||0}）</div>
+      <div><b>消耗情况：</b>已上 ${used} 节，剩余 ${c.remaining} 节（折合单节均价约 ¥${unitEst}）</div>
+      <div><b>参考残值核算：</b>剩余折算 ¥${rawRemVal} − 15%管理违约金 ¥${fee15} = <b style="color:var(--red);font-size:15px;">建议退 ¥${suggestRefund}</b></div>
+    </div>
+    <div class="form-group"><label class="form-label">最终核定退款金额(元)</label><input type="number" class="form-control" id="crAmt" value="${suggestRefund}" /></div>
+    <div class="form-group"><label class="form-label">退卡说明（提交后将清零该卡剩余次数并标记已退卡）</label><input class="form-control" id="crNote" value="会员申请解约退卡，已核算残值" /></div>
+    <button class="btn btn-danger btn-block" onclick="submitCardRefund('${c.id}')">确认办理退卡并清零残余课时</button>
+  `);
+}
+function submitCardRefund(cid) {
+  const c = db.cards.find(x => x.id === cid);
+  const amt = Number(document.getElementById('crAmt').value) || 0;
+  const note = document.getElementById('crNote').value.trim();
+  const prevRem = c.remaining;
+  c.remaining = 0; c.status = '已退卡'; c.refundAmount = amt;
+  c.logs = c.logs || []; c.logs.unshift({ time: NOW_TS(), op: getCurrentOpName(), action: '退卡清零', note: `原余${prevRem}节已清零 · 核定退 ¥${amt} · ${note}` });
+  saveDB(); closeModal('commonModal'); render(); showToast(`✅ 已为「${c.memberName}」办理退卡，残值 ¥${amt} 已归档`);
+}
+function openCardLogsModal(cid) {
+  const c = db.cards.find(x => x.id === cid); if (!c) return;
+  openModal(`📜 卡项变动日志 · ${c.memberName}（${c.productName}）`, `
+    ${(c.logs||[]).map(l => `<div class="list-item" style="display:block;"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span><span class="badge b-red">${l.action}</span> <b>${l.op}</b></span><span>${l.time}</span></div><div style="font-size:12px;margin-top:3px;">${l.note}</div></div>`).join('') || '<div style="text-align:center;color:var(--muted);padding:12px;">暂无日志</div>'}
+  `);
+}
+
+// --- 👥 简约会员管理操作（录入老客 / 一键换老师 / 编辑会员端全量数据与兑换兑付）---
+function openAddOldMemberModal() {
+  openModal('录入会员（支持老系统过渡：只需人名+手机+老师+品牌）', `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">会员姓名 *</label><input class="form-control" id="nmName" placeholder="真实姓名" /></div>
+      <div class="form-group"><label class="form-label">手机号 *(唯一账号)</label><input class="form-control" id="nmPhone" placeholder="11位手机号" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">关联服务老师 *</label><select class="form-control" id="nmTea">${db.teachers.map(t=>`<option value="${t.id}">${t.name}老师 (${t.brand||'曲线森林'})</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">所在品牌</label><select class="form-control" id="nmBrand">${(db.brands||['曲线森林']).map(b=>`<option value="${b}">${b}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">身份状态</label><select class="form-control" id="nmType"><option value="持卡会员">持卡会员</option><option value="体验会员">体验会员</option></select></div>
+      <div class="form-group"><label class="form-label">生日（月-日，如 12-29）</label><input class="form-control" id="nmBday" placeholder="MM-DD" value="12-29" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">历史累计上课节数（可选填，如老客 120 节）</label><input type="number" class="form-control" id="nmTotal" value="0" /></div>
+    <button class="btn btn-red btn-block" onclick="submitAddOldMember()">确认录入（默认密码 123456）</button>
+  `);
+}
+function submitAddOldMember() {
+  const name = document.getElementById('nmName').value.trim(), phone = document.getElementById('nmPhone').value.trim();
+  if (!name || !phone) return showToast('姓名和手机号为必填');
+  if (db.members.some(m => m.phone === phone)) return showToast('该手机号已存在会员档案');
+  const mType = document.getElementById('nmType').value;
+  db.members.unshift({
+    id: uid('m'), name, phone, pwd: '123456',
+    brand: document.getElementById('nmBrand').value,
+    teacherId: document.getElementById('nmTea').value,
+    memberType: mType, status: 'active', lastVisitDaysAgo: 0,
+    birthday: document.getElementById('nmBday').value.trim() || '01-01', birthdayClaimed: false,
+    points: 0, monthBookings: 0, totalClasses: Number(document.getElementById('nmTotal').value)||0,
+    milestone100Claimed: Number(document.getElementById('nmTotal').value) >= 100,
+    referredBy: null, referralRewarded: false,
+    trialCard: mType === '体验会员' ? { active: true, title: '1V1 大器械普拉提专属体验卡', sessions: 1, fromName: '总部派发', inviteCode: 'HQ', claimedAt: TODAY_STR, expiresAt: ADD_DAYS(7), used: false } : null,
+    postureEval: null, pointHistory: [], redeemHistory: [], photos: [], reports: [], classRecords: []
+  });
+  saveDB(); closeModal('commonModal'); render(); showToast(`✅ 会员「${name}」已录入并绑定老师！`);
+}
+function openChangeMemberTeacherModal(mid) {
+  const m = db.members.find(x => x.id === mid); if (!m) return;
+  const cur = db.teachers.find(t => t.id === m.teacherId);
+  openModal(`⇄ 为 ${m.name} 更换关联老师（总部操作）`, `
+    <p style="font-size:12px;color:var(--gray);margin:0 0 10px;">当前关联老师：<b>${cur ? cur.name + '老师' : '未分配'}</b>。换绑后，新老师在约课下拉列表中即可立即选择该会员。</p>
+    <div class="form-group"><label class="form-label">选择新服务老师</label><select class="form-control" id="cmtSel">${db.teachers.map(t=>`<option value="${t.id}" ${t.id===m.teacherId?'selected':''}>${t.name}老师 · ${t.title} (${t.brand||'曲线森林'})</option>`).join('')}</select></div>
+    <button class="btn btn-red btn-block" onclick="submitChangeMemberTeacher('${m.id}')">确认更换服务老师</button>
+  `);
+}
+function submitChangeMemberTeacher(mid) {
+  const m = db.members.find(x => x.id === mid), ntId = document.getElementById('cmtSel').value;
+  const nt = db.teachers.find(t => t.id === ntId);
+  m.teacherId = ntId;
+  addOpLog('更换服务老师', `将「${m.name}」关联老师切换为 ${nt?.name||''}老师`);
+  saveDB(); closeModal('commonModal'); render(); showToast(`✅ 已将「${m.name}」更换至 ${nt?.name}老师名下！`);
+}
+function openEditMemberAdminModal(mid) {
+  const m = db.members.find(x => x.id === mid); if (!m) return;
+  openModal(`✏️ 编辑会员端数据 · ${m.name}`, `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">姓名</label><input class="form-control" id="emName" value="${m.name}" /></div>
+      <div class="form-group"><label class="form-label">所在品牌</label><select class="form-control" id="emBrand">${(db.brands||['曲线森林']).map(b=>`<option value="${b}" ${b===(m.brand||'曲线森林')?'selected':''}>${b}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">会员状态</label><select class="form-control" id="emType"><option value="持卡会员" ${m.memberType!=='体验会员'?'selected':''}>持卡会员</option><option value="体验会员" ${m.memberType==='体验会员'?'selected':''}>体验会员</option></select></div>
+      <div class="form-group"><label class="form-label">生日 (MM-DD)</label><input class="form-control" id="emBday" value="${m.birthday||'12-29'}" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">累计上课总节数</label><input type="number" class="form-control" id="emTot" value="${m.totalClasses||0}" /></div>
+      <div class="form-group"><label class="form-label">当前会员积分</label><input type="number" class="form-control" id="emPts" value="${m.points||0}" /></div>
+    </div>
+    <button class="btn btn-red btn-block" style="margin-bottom:12px;" onclick="saveMemberAdminEdit('${m.id}')">保存会员端展示数据</button>
+    <div style="border-top:1px dashed var(--border);padding-top:10px;">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px;">🎁 会员兑换单（客服兑付核销）</div>
+      ${(m.redeemHistory||[]).map((r,idx) => `
+        <div class="list-item" style="padding:7px 9px;">
+          <div><b>${r.item}</b> <span style="font-size:11px;color:var(--muted);">(${r.date} · -${r.pts}分)</span></div>
+          ${r.status==='已兑付' ? '<span class="badge b-green">已兑付</span>' : `<button class="btn btn-green btn-sm" style="padding:2px 8px;font-size:11px;" onclick="markRedeemDone('${m.id}',${idx})">标记已兑付</button>`}
+        </div>`).join('') || '<div style="font-size:11px;color:var(--muted);">暂无兑换记录</div>'}
+    </div>
+  `);
+}
+function saveMemberAdminEdit(mid) {
+  const m = db.members.find(x => x.id === mid);
+  m.name = document.getElementById('emName').value.trim() || m.name;
+  m.brand = document.getElementById('emBrand').value;
+  m.memberType = document.getElementById('emType').value;
+  m.birthday = document.getElementById('emBday').value.trim() || m.birthday;
+  m.totalClasses = Number(document.getElementById('emTot').value) || 0;
+  m.points = Number(document.getElementById('emPts').value) || 0;
+  saveDB(); closeModal('commonModal'); render(); showToast('✅ 会员端数据已保存！');
+}
+function markRedeemDone(mid, idx) {
+  const m = db.members.find(x => x.id === mid);
+  if (m?.redeemHistory?.[idx]) { m.redeemHistory[idx].status = '已兑付'; saveDB(); openEditMemberAdminModal(mid); render(); showToast('✅ 已标记为客服兑付完成'); }
+}
+
+// --- 会员端配置保存函数 ---
+function saveMemberRules() {
+  db.memberPointRules = {
+    classCheckin: Number(document.getElementById('mrClass').value) || 50,
+    referralVerified: Number(document.getElementById('mrRef').value) || 300,
+    milestone100: Number(document.getElementById('mr100').value) || 500,
+    referralCashDesc: document.getElementById('mrDesc').value.trim()
+  };
+  db.bookingRule.autoCheckin = document.getElementById('mrAuto').value === '1';
+  saveDB(); render(); showToast('✅ 会员积分规则与自动核销设置已生效！');
+}
+function openRedeemItemModal(rid) {
+  const rw = rid ? db.redeemCatalog.find(x => x.id === rid) : { name: '', pts: 200, desc: '' };
+  openModal(rid ? '编辑兑换商品' : '新增兑换商品', `
+    <div class="form-group"><label class="form-label">商品/礼遇名称 *</label><input class="form-control" id="rwN" value="${rw.name}" /></div>
+    <div class="form-group"><label class="form-label">所需积分 *</label><input type="number" class="form-control" id="rwP" value="${rw.pts}" /></div>
+    <div class="form-group"><label class="form-label">兑付说明</label><input class="form-control" id="rwD" value="${rw.desc||''}" /></div>
+    <button class="btn btn-red btn-block" onclick="saveRedeemItem('${rid||''}')">保存兑换项</button>
+  `);
+}
+function saveRedeemItem(rid) {
+  const name = document.getElementById('rwN').value.trim(), pts = Number(document.getElementById('rwP').value)||100, desc = document.getElementById('rwD').value.trim();
+  if (!name) return showToast('请填写名称');
+  if (rid) Object.assign(db.redeemCatalog.find(x=>x.id===rid), { name, pts, desc });
+  else db.redeemCatalog.push({ id: uid('rw'), name, pts, desc });
+  saveDB(); closeModal('commonModal'); render(); showToast('✅ 兑换商品已更新');
+}
+function openActivityEditModal(aid) {
+  const act = aid ? db.activities.find(x => x.id === aid) : { tag: '品牌活动', title: '', desc: '', detail: '', highlights: ['1V1 专属服务', '全国门店通用'], imgKey: 'service' };
+  openModal(aid ? '编辑品牌活动图文' : '新增品牌活动图文', `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">角标标签</label><input class="form-control" id="acTag" value="${act.tag}" /></div>
+      <div class="form-group"><label class="form-label">内置封面图</label><select class="form-control" id="acImg"><option value="fascia" ${act.imgKey==='fascia'?'selected':''}>筋膜刀舒缓</option><option value="service" ${act.imgKey==='service'?'selected':''}>1V1核心床</option><option value="space" ${act.imgKey==='space'?'selected':''}>美学空间</option><option value="equip" ${act.imgKey==='equip'?'selected':''}>大器械教室</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">活动标题 *</label><input class="form-control" id="acTit" value="${act.title}" /></div>
+    <div class="form-group"><label class="form-label">卡片简介</label><input class="form-control" id="acDesc" value="${act.desc}" /></div>
+    <div class="form-group"><label class="form-label">点击进入详情页的完整图文介绍</label><textarea class="form-control" id="acDet" rows="4">${act.detail||act.desc}</textarea></div>
+    <button class="btn btn-red btn-block" onclick="saveActivityEdit('${aid||''}')">保存品牌活动</button>
+  `);
+}
+function saveActivityEdit(aid) {
+  const title = document.getElementById('acTit').value.trim(); if (!title) return showToast('请填写标题');
+  const obj = { id: aid || uid('act'), tag: document.getElementById('acTag').value.trim()||'品牌活动', title, desc: document.getElementById('acDesc').value.trim(), detail: document.getElementById('acDet').value.trim(), imgKey: document.getElementById('acImg').value, highlights: ['曲线森林全国连锁官方礼遇', '详情咨询专属老师或门店客服'] };
+  if (aid) Object.assign(db.activities.find(x=>x.id===aid), obj); else db.activities.unshift(obj);
+  saveDB(); closeModal('commonModal'); render(); showToast('✅ 品牌活动图文已更新');
 }
 function uploadDefaultAvatar(e) {
   const f = e.target.files[0]; if (!f) return;
@@ -1652,8 +2331,8 @@ function deleteCert(cid) {
 function addTitle() { const n = prompt('输入新教学职称：'); if (n && n.trim()) { db.titles.push(n.trim()); saveDB(); render(); } }
 function editTitle(idx) { const n = prompt('修改职称名称：', db.titles[idx]); if (n && n.trim()) { const old = db.titles[idx]; db.titles[idx] = n.trim(); db.teachers.forEach(t => { if (t.title === old) t.title = n.trim(); }); saveDB(); render(); } }
 function deleteTitle(idx) { if (db.titles.length <= 1) return showToast('至少保留一个职称'); if (confirm(`确定删除职称「${db.titles[idx]}」？`)) { db.titles.splice(idx, 1); saveDB(); render(); } }
-function editExpType(idx) { const n = prompt('修改体验类型：', db.experienceTypes[idx]); if (n && n.trim()) { db.experienceTypes[idx] = n.trim(); saveDB(); render(); } }
-function addExpType() { const n = prompt('新体验类型名称：'); if (n && n.trim()) { db.experienceTypes.push(n.trim()); saveDB(); render(); } }
+function editExpType(idx) { const n = prompt('修改课程/体验类型名称：', db.courseTypes[idx]); if (n && n.trim()) { db.courseTypes[idx] = n.trim(); saveDB(); render(); showToast('✅ 已同步至约课端'); } }
+function addExpType() { const n = prompt('新增课程/体验类型名称（如：产后私教体验）：'); if (n && n.trim()) { db.courseTypes.push(n.trim()); saveDB(); render(); showToast('✅ 已同步至约课端'); } }
 function addVenue() { const c = prompt('城市：','上海'), n = prompt('场馆名：','静安店'); if(c&&n){ db.venues.push({id:uid('v'),city:c.trim(),name:n.trim(),rooms:[{id:uid('r'),name:'1号核心床',tag:'核心床',cap:1}]}); saveDB(); render(); } }
 function editVenue(vid) { const v = db.venues.find(x=>x.id===vid); const n = prompt('修改场馆名：', v.name); if(n&&n.trim()){ v.name=n.trim(); saveDB(); render(); } }
 function deleteVenue(vid) { if(db.venues.length<=1) return showToast('至少保留一个场馆'); if(confirm('确定删除该场馆？')){ db.venues=db.venues.filter(x=>x.id!==vid); saveDB(); render(); } }
@@ -1666,9 +2345,22 @@ function editVenueRoom(vid, rid) {
   const cap = parseInt(prompt('同时可约几组？', String(r.cap)), 10) || 1;
   r.name = n.trim(); r.cap = cap; saveDB(); render();
 }
+let tempProdImg = '';
 function openProductEditModal(pid) {
-  const p = pid ? db.products.find(x => x.id === pid) : { name: '', cardType: '次卡', sessions: 10, validDays: 180, price: 3600, stock: 50, color: '#C80A0E', desc: '' };
-  openModal(pid ? '编辑 / 删除私教产品' : '新增私教产品', `
+  const p = pid ? db.products.find(x => x.id === pid) : { name: '', cardType: '次卡', sessions: 10, validDays: 180, price: 3600, stock: 50, color: '#C80A0E', customImg: '', desc: '' };
+  tempProdImg = p.customImg || '';
+  openModal(pid ? '编辑 / 删除私教产品（支持自定义卡片封面图）' : '新增私教产品（支持上传定制封面图）', `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:9px;background:var(--paper);border-radius:12px;border:1px solid var(--border);">
+      <img id="epImgPrev" src="${tempProdImg || getProductCoverUrl(p)}" style="width:96px;height:62px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />
+      <div style="flex:1;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:5px;">🎨 产品卡片封面图（可上传定制卡面图）</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-red btn-sm" onclick="document.getElementById('epImgIn').click()">📷 上传定制封面图</button>
+          <button class="btn btn-ghost btn-sm" onclick="tempProdImg='';document.getElementById('epImgPrev').src=MEDIA.equip;showToast('已切回默认套图')">用默认图</button>
+        </div>
+        <input type="file" id="epImgIn" accept="image/*" style="display:none;" onchange="handleProdImgUpload(event)" />
+      </div>
+    </div>
     <div class="form-row">
       <div class="form-group"><label class="form-label">产品名称 *</label><input class="form-control" id="epName" value="${p.name}" /></div>
       <div class="form-group"><label class="form-label">卡项类型</label><select class="form-control" id="epType"><option value="月卡" ${p.cardType==='月卡'?'selected':''}>月卡(30天固定N节)</option><option value="次卡" ${p.cardType==='次卡'?'selected':''}>次卡</option></select></div>
@@ -1683,16 +2375,23 @@ function openProductEditModal(pid) {
     </div>
     <div class="form-group"><label class="form-label">详细介绍</label><textarea class="form-control" id="epDesc" rows="2">${p.desc}</textarea></div>
     <div style="display:flex;gap:8px;">
-      <button class="btn btn-red btn-block" onclick="saveProduct('${pid||''}')">保存产品</button>
+      <button class="btn btn-red btn-block" onclick="saveProduct('${pid||''}')">保存产品与封面图</button>
       ${pid ? `<button class="btn btn-danger" onclick="if(confirm('删除该产品？')){db.products=db.products.filter(x=>x.id!=='${pid}');saveDB();closeModal('commonModal');render();}">删除</button>` : ''}
     </div>
   `);
 }
+function handleProdImgUpload(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { tempProdImg = r.result; const el = document.getElementById('epImgPrev'); if (el) el.src = r.result; showToast('✅ 定制卡片图已加载'); };
+  r.readAsDataURL(f);
+}
 function saveProduct(pid) {
   const name = document.getElementById('epName').value.trim(); if (!name) return showToast('请输入名称');
-  const obj = { id: pid || uid('p'), name, cardType: document.getElementById('epType').value, sessions: Number(document.getElementById('epSes').value)||10, validDays: Number(document.getElementById('epDays').value)||30, price: Number(document.getElementById('epPrice').value)||0, stock: Number(document.getElementById('epStock').value)||50, color: pid?(db.products.find(x=>x.id===pid)?.color||'#C80A0E'):'#C80A0E', desc: document.getElementById('epDesc').value.trim() };
+  const prev = pid ? db.products.find(x=>x.id===pid) : null;
+  const obj = { id: pid || uid('p'), name, cardType: document.getElementById('epType').value, sessions: Number(document.getElementById('epSes').value)||10, validDays: Number(document.getElementById('epDays').value)||30, price: Number(document.getElementById('epPrice').value)||0, stock: Number(document.getElementById('epStock').value)||50, color: prev?.color||'#C80A0E', imgKey: prev?.imgKey||'', customImg: tempProdImg, desc: document.getElementById('epDesc').value.trim() };
   if (pid) db.products[db.products.findIndex(x=>x.id===pid)] = obj; else db.products.push(obj);
-  saveDB(); closeModal('commonModal'); render(); showToast('✅ 私教产品已保存');
+  saveDB(); closeModal('commonModal'); render(); showToast('✅ 私教产品与封面图已保存');
 }
 function openAddAdminModal() {
   openModal('新增管理终端账号', `
@@ -1724,13 +2423,17 @@ function downloadCsv(filename, header, rows) {
   showToast(`📥 已导出：${filename}`);
 }
 function exportSalaryCsv() {
-  const header = ['老师姓名','手机号','职称','归属团队','所属场馆','入职日期','累计工龄','本月收款业绩(元)','累计业绩(元)','本月授课(节)','累计授课(节)','单节课时费(元)','预计本月课时工资(元)','教学积分','持证数量'];
+  const header = ['老师姓名','手机号','所在品牌','职称','归属团队','入职日期','累计工龄','本月收款业绩(元)','累计业绩(元)','本月授课(节)','累计授课(节)','单节课时费(元)','预计本月课时工资(元)','教学积分','积分最后更新时间','持证数量'];
   const rows = db.teachers.map(t => {
-    const v = db.venues.find(x=>x.id===t.venueId);
     const fee = t.feePerClass || 150;
-    return [t.name, t.phone, t.title, t.team, v?.name||'', t.hireDate, calcTenure(t.hireDate), t.monthSales, t.totalSales, t.monthClasses, t.totalClasses, fee, t.monthClasses * fee, t.teachingPoints, t.certs.length];
+    return [t.name, t.phone, t.brand||'曲线森林', t.title, t.team, t.hireDate, calcTenure(t.hireDate), t.monthSales, t.totalSales, t.monthClasses, t.totalClasses, fee, t.monthClasses * fee, t.teachingPoints, t.pointsUpdatedAt||'未更新', t.certs.length];
   });
   downloadCsv(`曲线森林_老师绩效工资汇总表_${TODAY_STR}.csv`, header, rows);
+}
+function exportCardsCsv() {
+  const header = ['卡项编号','关联订单','会员姓名','手机号','卡项名称','卡型','总节数','剩余节数','实付金额(元)','开卡日期','有效期至','当前状态','退卡金额'];
+  const rows = (db.cards||[]).map(c => [c.id, c.orderId||'', c.memberName, c.phone, c.productName, c.cardType, c.total, c.remaining, c.paidAmount||0, c.startDate||'', c.expireDate, c.status, c.refundAmount||'']);
+  downloadCsv(`曲线森林_独立卡项管理明细表_${TODAY_STR}.csv`, header, rows);
 }
 function exportOrdersCsv() {
   const header = ['订单编号','会员姓名','手机号','订单类型','购买卡项','卡型','总节数','有效期(天)','数量','单价','合计金额(元)','收款老师(算业绩)','服务老师(算授课)','服务场馆','随单赠品','支付时间','财务审核状态','备注'];
@@ -1739,22 +2442,20 @@ function exportOrdersCsv() {
   downloadCsv(`曲线森林_订单财务明细表_${TODAY_STR}.csv`, header, rows);
 }
 function exportBookingsCsv() {
-  const header = ['上课日期','开始时间','结束时间','时长(分钟)','场馆','教室','服务老师','会员姓名','课程类型','消课状态'];
+  const header = ['上课日期','开始时间','结束时间','时长(分钟)','场馆','教室','服务老师','会员姓名','课程类型','核销状态'];
   const rows = db.bookings.map(b => {
     const v = db.venues.find(x=>x.id===b.venueId), r = v?.rooms.find(x=>x.id===b.roomId);
-    return [b.date, minToTime(b.startMin), minToTime(b.startMin+b.durMin), b.durMin, v?.name||'', r?.name||'', b.teacherName, b.studentName, b.course, b.status==='completed'?'已消课':'待上课'];
+    return [b.date, minToTime(b.startMin), minToTime(b.startMin+b.durMin), b.durMin, v?.name||'', r?.name||'', b.teacherName, b.studentName, b.course, b.status==='completed'?(b.autoChecked?'自动核销':'手动核销'):'待上课'];
   });
   downloadCsv(`曲线森林_约课消课明细表_${TODAY_STR}.csv`, header, rows);
 }
 function exportMembersCsv() {
-  const header = ['会员姓名','手机号','常驻场馆','专属服务老师','账号状态','距上次到店(天)','本月约课','总剩余节数','持有卡项详情','会员积分','训练报告数','课堂美照数'];
+  const header = ['会员姓名','手机号','身份状态','所在品牌','关联服务老师','生日','距上次到店(天)','本月约课','累计上课总节数','会员积分','训练报告数','课堂美照数'];
   const rows = db.members.map(m => {
-    const v = db.venues.find(x=>x.id===m.venueId), t = db.teachers.find(x=>x.id===m.teacherId);
-    const rem = m.cards.reduce((a,c)=>a+c.remaining,0);
-    const cardStr = m.cards.map(c=>`${c.name}(余${c.remaining}/${c.total}节,${c.expireDate}止)`).join(' ; ');
-    return [m.name, m.phone, v?.name||'', t?.name||'', m.status==='pending_audit'?'待财务激活':'正常', m.lastVisitDaysAgo, m.monthBookings, rem, cardStr, m.points, m.reports.length, (m.photos||[]).length];
+    const t = db.teachers.find(x=>x.id===m.teacherId);
+    return [m.name, m.phone, m.memberType||'持卡会员', m.brand||'曲线森林', t?.name||'', m.birthday||'', m.lastVisitDaysAgo, m.monthBookings||0, m.totalClasses||0, m.points||0, (m.reports||[]).length, (m.photos||[]).length];
   });
-  downloadCsv(`曲线森林_会员档案余额表_${TODAY_STR}.csv`, header, rows);
+  downloadCsv(`曲线森林_简约会员档案表_${TODAY_STR}.csv`, header, rows);
 }
 function exportTeacherPointsCsv() {
   const header = ['老师姓名','职称','归属团队','变动日期','加减分值','活动类型','备注说明','当前总积分'];
@@ -1801,7 +2502,7 @@ function openOrderDetailModal(oid) {
           <div>甲方手写签字：${sigHtml}</div>
           <div style="font-size:11px;color:var(--muted);margin-top:4px;">签署日期：${o.payTime}</div>
         </div>
-        <div class="contract-seal">曲线森林<br/>电子合同<br/>专用章</div>
+        ${renderContractSeal()}
       </div>
     </div>
 
@@ -1825,25 +2526,40 @@ function auditOrder(oid, approve) {
   let m = db.members.find(x => x.phone === o.phone);
   if (!approve) {
     o.status = 'rejected';
-    if (m) m.cards = m.cards.filter(c => c.orderId !== o.id);
     saveDB(); closeModal('commonModal'); render(); showToast('❌ 已驳回该订单'); return;
   }
   o.status = 'approved';
   const cashier = db.teachers.find(t => t.id === o.cashierTeacherId);
   if (cashier) { cashier.monthSales += o.totalAmount; cashier.totalSales += o.totalAmount; }
 
-  const activeCard = { id: uid('mc'), orderId: o.id, name: o.productName, cardType: o.cardType, remaining: o.sessions * o.qty, total: o.sessions * o.qty, expireDate: ADD_DAYS(o.validDays), status: '生效中' };
+  // 1. 维护“人”维度（升级为正式持卡会员）
   if (!m) {
-    m = { id: uid('m'), name: o.memberName, phone: o.phone, pwd: '123456', venueId: o.venueId, teacherId: o.serviceTeacherId, status: 'active', lastVisitDaysAgo: 0, birthdayMonth: 12, birthdayClaimed: false, points: 100, monthBookings: 0, cards: [activeCard], photos: [], reports: [], classRecords: [] };
+    m = {
+      id: uid('m'), name: o.memberName, phone: o.phone, pwd: '123456', brand: cashier?.brand || '曲线森林',
+      teacherId: o.serviceTeacherId, memberType: '持卡会员', status: 'active', lastVisitDaysAgo: 0,
+      birthday: '12-29', birthdayClaimed: false, points: 100, monthBookings: 0, totalClasses: 0,
+      milestone100Claimed: false, referredBy: null, referralRewarded: false, trialCard: null, postureEval: null,
+      pointHistory: [{ date: TODAY_STR, delta: +100, reason: '购卡入会欢迎礼', note: o.productName }],
+      redeemHistory: [], photos: [], reports: [], classRecords: []
+    };
     db.members.unshift(m);
   } else {
     m.status = 'active';
-    const pendingCard = m.cards.find(c => c.orderId === o.id);
-    if (pendingCard) Object.assign(pendingCard, activeCard);
-    else m.cards.unshift(activeCard);
+    m.memberType = '持卡会员';
   }
+
+  // 2. 自动在独立「卡项管理」表生成一条新卡项记录（供客服管理延期/补课/退卡）
+  if (!db.cards) db.cards = [];
+  db.cards.unshift({
+    id: uid('crd'), orderId: o.id, memberId: m.id, memberName: o.memberName, phone: o.phone,
+    productName: o.productName, cardType: o.cardType,
+    total: o.sessions * o.qty, remaining: o.sessions * o.qty, paidAmount: o.totalAmount,
+    startDate: TODAY_STR, expireDate: ADD_DAYS(o.validDays), status: '生效中',
+    logs: [{ time: NOW_TS(), op: getCurrentOpName(), action: '财务审核开卡', note: `订单 ${o.id} 审核通过自动生成卡项` }]
+  });
+
   saveDB(); closeModal('commonModal'); render();
-  showToast(`✅ 审核通过！「${o.memberName}」卡项已激活，业绩 ¥${o.totalAmount} 已计入「${o.cashierTeacherName}老师」！`);
+  showToast(`✅ 审核通过！已自动生成独立卡项，业绩 ¥${o.totalAmount} 计入「${o.cashierTeacherName}老师」！`);
 }
 
 // 老师详情（含上传头像照片、基础编辑、教学积分调整）
@@ -1862,13 +2578,14 @@ function openTeacherAdminDetail(tid) {
       </div>
     </div>
     <div class="form-row">
+      <div class="form-group"><label class="form-label">所在品牌</label><select class="form-control" id="etBrand">${(db.brands||['曲线森林']).map(b=>`<option value="${b}" ${b===(t.brand||'曲线森林')?'selected':''}>${b}</option>`).join('')}</select></div>
       <div class="form-group"><label class="form-label">职称</label><select class="form-control" id="etTitle">${db.titles.map(x=>`<option value="${x}" ${x===t.title?'selected':''}>${x}</option>`).join('')}</select></div>
-      <div class="form-group"><label class="form-label">归属团队</label><select class="form-control" id="etTeam">${db.teams.map(tm=>`<option value="${tm.name}" ${tm.name===t.team?'selected':''}>${tm.name}</option>`).join('')}<option value="未分配团队" ${t.team==='未分配团队'?'selected':''}>未分配团队</option></select></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">入职日期（${calcTenure(t.hireDate)}）</label><input type="date" class="form-control" id="etHire" value="${t.hireDate}" /></div>
+      <div class="form-group"><label class="form-label">归属团队</label><select class="form-control" id="etTeam">${db.teams.map(tm=>`<option value="${tm.name}" ${tm.name===t.team?'selected':''}>${tm.name}</option>`).join('')}<option value="未分配团队" ${t.team==='未分配团队'?'selected':''}>未分配团队</option></select></div>
       <div class="form-group"><label class="form-label">课时费标准(元/节)</label><input type="number" class="form-control" id="etFee" value="${t.feePerClass||150}" /></div>
     </div>
+    <div class="form-group"><label class="form-label">入职日期（${calcTenure(t.hireDate)}）</label><input type="date" class="form-control" id="etHire" value="${t.hireDate}" /></div>
     <div class="form-group"><label class="form-label">已获职业授权证书</label>
       <div style="display:flex;flex-direction:column;gap:4px;background:var(--paper);padding:8px;border-radius:10px;border:1px solid var(--border);">
         ${db.certificates.map(c => `<label style="font-size:12px;"><input type="checkbox" class="etCertChk" value="${c.id}" ${t.certs.includes(c.id)?'checked':''} /> ${c.name}</label>`).join('')}
@@ -1877,9 +2594,10 @@ function openTeacherAdminDetail(tid) {
     <button class="btn btn-black btn-block" style="margin-bottom:14px;" onclick="saveTeacherBase('${t.id}')">保存基础与证书信息</button>
 
     <div style="border-top:1.5px dashed var(--border);padding-top:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:13px;font-weight:700;">教学积分调整</span><span class="badge b-gold">当前：${t.teachingPoints} 分</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:13px;font-weight:700;">教学积分调整（开放手填）</span><span class="badge b-gold">当前：${t.teachingPoints} 分</span>
       </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">⏱️ 最后更新时间：<b>${t.pointsUpdatedAt || '尚未更新（建议本月维护）'}</b></div>
       <div class="form-row">
         <div class="form-group"><select class="form-control" id="ptSign"><option value="1">+ 加分</option><option value="-1">- 扣分</option></select></div>
         <div class="form-group"><input type="number" class="form-control" id="ptVal" value="20" placeholder="分值" /></div>
@@ -1904,33 +2622,38 @@ function uploadTeacherAvatar(tid, e) {
 }
 function saveTeacherBase(tid) {
   const t = db.teachers.find(x => x.id === tid);
+  t.brand = document.getElementById('etBrand').value;
   t.title = document.getElementById('etTitle').value;
   t.team = document.getElementById('etTeam').value;
   t.hireDate = document.getElementById('etHire').value;
   t.feePerClass = Number(document.getElementById('etFee').value) || 150;
   t.certs = [...document.querySelectorAll('.etCertChk:checked')].map(c => c.value);
-  saveDB(); render(); showToast('✅ 老师信息已更新');
+  saveDB(); render(); showToast('✅ 老师信息与所在品牌已更新');
 }
 function submitPointAdjust(tid) {
   const t = db.teachers.find(x => x.id === tid);
   const delta = Number(document.getElementById('ptSign').value) * Math.abs(Number(document.getElementById('ptVal').value) || 0);
   if (!delta) return showToast('请输入分值');
+  const ts = NOW_TS();
   t.teachingPoints = Math.max(0, t.teachingPoints + delta);
-  t.pointHistory.unshift({ date: TODAY_STR, delta, activity: document.getElementById('ptAct').value.trim()||'教学考核', note: document.getElementById('ptNote').value.trim() });
-  saveDB(); openTeacherAdminDetail(tid); render(); showToast(`✅ 教学积分已变动 ${delta>0?'+'+delta:delta} 分`);
+  t.pointsUpdatedAt = ts;
+  t.pointHistory.unshift({ date: ts, delta, activity: document.getElementById('ptAct').value.trim()||'教学考核', note: document.getElementById('ptNote').value.trim() });
+  saveDB(); openTeacherAdminDetail(tid); render(); showToast(`✅ 教学积分已变动 ${delta>0?'+'+delta:delta} 分，更新时间已刷新！`);
 }
 function openAddTeacherModal() {
   openModal('录入新老师', `
     <div class="form-row"><div class="form-group"><label class="form-label">姓名 *</label><input class="form-control" id="ntName" /></div><div class="form-group"><label class="form-label">登录手机号 *</label><input class="form-control" id="ntPhone" /></div></div>
-    <div class="form-row"><div class="form-group"><label class="form-label">职称</label><select class="form-control" id="ntTitle">${db.titles.map(x=>`<option value="${x}">${x}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">归属团队</label><select class="form-control" id="ntTeam">${db.teams.map(tm=>`<option value="${tm.name}">${tm.name}</option>`).join('')}</select></div></div>
-    <div class="form-row"><div class="form-group"><label class="form-label">所属场馆</label><select class="form-control" id="ntVenue">${db.venues.map(v=>`<option value="${v.id}">${v.city}·${v.name}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">课时费(元/节)</label><input type="number" class="form-control" id="ntFee" value="150" /></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">所在品牌</label><select class="form-control" id="ntBrand">${(db.brands||['曲线森林']).map(b=>`<option value="${b}">${b}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">职称</label><select class="form-control" id="ntTitle">${db.titles.map(x=>`<option value="${x}">${x}</option>`).join('')}</select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">归属团队</label><select class="form-control" id="ntTeam">${db.teams.map(tm=>`<option value="${tm.name}">${tm.name}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">常驻约课场馆</label><select class="form-control" id="ntVenue">${db.venues.map(v=>`<option value="${v.id}">${v.city}·${v.name}</option>`).join('')}</select></div></div>
+    <div class="form-group"><label class="form-label">课时费(元/节)</label><input type="number" class="form-control" id="ntFee" value="150" /></div>
     <button class="btn btn-red btn-block" onclick="submitAddTeacher()">确认录入（默认密码 123456）</button>
   `);
 }
 function submitAddTeacher() {
   const name = document.getElementById('ntName').value.trim(), phone = document.getElementById('ntPhone').value.trim();
   if (!name || !phone) return showToast('请填姓名和手机号');
-  db.teachers.push({ id: uid('t'), name, phone, pwd: '123456', title: document.getElementById('ntTitle').value, team: document.getElementById('ntTeam').value, venueId: document.getElementById('ntVenue').value, hireDate: TODAY_STR, avatar: '', certs: ['c1'], feePerClass: Number(document.getElementById('ntFee').value)||150, totalClasses: 0, monthClasses: 0, totalSales: 0, monthSales: 0, teachingPoints: 100, pointHistory: [{ date: TODAY_STR, delta: +100, activity: '入职初始积分', note: '新老师入驻' }] });
+  const ts = NOW_TS();
+  db.teachers.push({ id: uid('t'), name, phone, pwd: '123456', brand: document.getElementById('ntBrand').value, title: document.getElementById('ntTitle').value, team: document.getElementById('ntTeam').value, venueId: document.getElementById('ntVenue').value, hireDate: TODAY_STR, avatar: '', certs: ['c1'], feePerClass: Number(document.getElementById('ntFee').value)||150, totalClasses: 0, monthClasses: 0, totalSales: 0, monthSales: 0, teachingPoints: 100, pointsUpdatedAt: ts, pointHistory: [{ date: ts, delta: +100, activity: '入职初始积分', note: '新老师入驻' }] });
   saveDB(); closeModal('commonModal'); render(); showToast('✅ 新老师已录入');
 }
 
@@ -1945,7 +2668,7 @@ function renderTeacherEnd() {
     const myOrders = db.orders.filter(o => o.cashierTeacherId === t.id || o.serviceTeacherId === t.id);
     return `
       <div class="card">
-        <div class="card-title"><span>💳 现场开单购卡（开完卡自动计入您的会员名单）</span></div>
+        <div class="card-title"><span>💳 私教购卡（签约后自动关联至专属服务老师）</span></div>
         <div class="prod-grid">
           ${db.products.map(p => `
             <div class="prod-card" onclick="openBuyCardFlow('${p.id}')">
@@ -1955,23 +2678,23 @@ function renderTeacherEnd() {
               </div>
               <div class="prod-body">
                 <div style="font-size:11px;color:var(--gray);margin-bottom:8px;">${p.validDays}天有效 · ${p.desc.slice(0,26)}...</div>
-                <div style="display:flex;justify-content:space-between;align-items:center;"><span class="prod-price">¥${p.price}</span><span class="badge b-red">开单签约 →</span></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;"><span class="prod-price">¥${p.price}</span><span class="badge b-red">私教购卡 →</span></div>
               </div>
             </div>`).join('')}
         </div>
       </div>
       <div class="card">
-        <div class="card-title"><span>🧾 我的开单记录</span></div>
+        <div class="card-title"><span>🧾 我的购卡签约记录</span></div>
         ${myOrders.slice(0,8).map(o => {
           const stMap = { pending: ['b-gold','待财务审核'], approved: ['b-green','已激活入账'], rejected: ['b-red','已驳回'] }[o.status];
           return `<div class="list-item" onclick="openOrderDetailModal('${o.id}')" style="cursor:pointer;"><div><b>${o.memberName} · ${o.productName}×${o.qty}</b> <span class="badge ${stMap[0]}">${stMap[1]}</span><div style="font-size:11px;color:var(--gray);margin-top:2px;">¥${o.totalAmount} · 收款:${o.cashierTeacherName} / 服务:${o.serviceTeacherName}</div></div><span style="font-size:11px;color:var(--red);">合同 ›</span></div>`;
-        }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无开单</div>'}
+        }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无购卡记录</div>'}
       </div>`;
   }
 
   if (sess.tab === 'booking') return renderVenueBoard(true);
 
-  // 会员名单：严格区分「团队长自己的客户」与「组员旗下的客户」+ 拍美照回传会员端 + 制作报告！
+  // 会员名单：只管人不管卡 + 支持搜索/排序 + 团队长区分自己/组员客户 + 拍美照回传 + 写报告！
   if (sess.tab === 'members') {
     const myOwnMembers = db.members.filter(m => m.teacherId === t.id);
     const subTeamTeachers = isLeader ? db.teachers.filter(x => x.team === t.team && x.id !== t.id) : [];
@@ -1985,7 +2708,18 @@ function renderTeacherEnd() {
     const active60 = pool.filter(m => m.lastVisitDaysAgo <= 60).length;
     const rate = pool.length ? Math.round(active30 / pool.length * 100) : 0;
     const af = sess.memberActiveFilter;
-    const filtered = pool.filter(m => af==='30' ? m.lastVisitDaysAgo<=30 : (af==='60' ? m.lastVisitDaysAgo<=60 : (af==='IDLE' ? m.lastVisitDaysAgo>30 : true)));
+    const q = (sess.teacherMemSearch || '').trim().toLowerCase();
+    let filtered = pool.filter(m => {
+      if (af==='30' && m.lastVisitDaysAgo > 30) return false;
+      if (af==='60' && m.lastVisitDaysAgo > 60) return false;
+      if (af==='IDLE' && m.lastVisitDaysAgo <= 30) return false;
+      if (q && !m.name.toLowerCase().includes(q) && !m.phone.includes(q)) return false;
+      return true;
+    });
+    const sortMode = sess.teacherMemSort || 'default';
+    if (sortMode === 'recent') filtered = filtered.slice().sort((a,b) => a.lastVisitDaysAgo - b.lastVisitDaysAgo);
+    else if (sortMode === 'totalDesc') filtered = filtered.slice().sort((a,b) => (b.totalClasses||0) - (a.totalClasses||0));
+    else if (sortMode === 'idleFirst') filtered = filtered.slice().sort((a,b) => b.lastVisitDaysAgo - a.lastVisitDaysAgo);
 
     return `
       ${isLeader ? `
@@ -2002,22 +2736,31 @@ function renderTeacherEnd() {
       </div>
 
       <div class="card">
-        <div class="card-title"><span>👥 会员名单（支持课堂拍美照回传 & 制作报告）</span></div>
+        <div class="card-title"><span>👥 会员与课堂美照管理（聚焦人 · 支持搜索与排序）</span></div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input class="form-control" style="flex:1;padding:6px 10px;font-size:12px;" placeholder="🔍 搜会员姓名或手机尾号..." value="${sess.teacherMemSearch||''}" oninput="sess.teacherMemSearch=this.value;render()" />
+          <select class="form-control" style="width:auto;padding:6px 8px;font-size:12px;" onchange="sess.teacherMemSort=this.value;render()">
+            <option value="default" ${sortMode==='default'?'selected':''}>默认排序</option>
+            <option value="recent" ${sortMode==='recent'?'selected':''}>最近到店优先</option>
+            <option value="totalDesc" ${sortMode==='totalDesc'?'selected':''}>累计上课最多</option>
+            <option value="idleFirst" ${sortMode==='idleFirst'?'selected':''}>久未到店优先</option>
+          </select>
+        </div>
         <div class="sub-tabs">
           ${[['ALL','全部'],['30','30天活跃'],['60','60天活跃'],['IDLE','超30天未到店']].map(([k,l]) => `<button class="sub-tab ${af===k?'active':''}" onclick="sess.memberActiveFilter='${k}';render()">${l}</button>`).join('')}
         </div>
         ${filtered.map(m => {
-          const rem = m.cards.reduce((a,c)=>a+c.remaining,0);
           const owner = db.teachers.find(x => x.id === m.teacherId);
           return `
             <div class="list-item">
               <div style="min-width:0;">
                 <div>
-                  <b>${m.name}</b> <span style="font-size:11px;color:var(--muted);">${m.phone}</span>
-                  ${m.status==='pending_audit'?'<span class="badge b-gold">新开卡·待财务激活</span>':`<span class="badge ${m.lastVisitDaysAgo<=30?'b-green':'b-red'}">${m.lastVisitDaysAgo}天前到店</span>`}
+                  <b>${m.name}</b> <span style="font-size:11px;color:var(--muted);">尾号${m.phone.slice(-4)}</span>
+                  <span class="badge ${m.memberType==='体验会员'?'b-gold':'b-dark'}" style="font-size:10px;">${m.memberType||'持卡会员'}</span>
+                  <span class="badge ${m.lastVisitDaysAgo<=30?'b-green':'b-red'}" style="font-size:10px;">${m.lastVisitDaysAgo}天前</span>
                 </div>
-                <div style="font-size:11px;color:var(--gray);margin-top:2px;">
-                  归属：<b>${owner?.name||''}老师</b> · 余 ${rem} 节 · 美照 ${(m.photos||[]).length} 张 · 报告 ${m.reports.length} 份
+                <div style="font-size:11px;color:var(--gray);margin-top:3px;">
+                  归属：<b>${owner?.name||''}老师</b> · 累计 <b>${m.totalClasses||0}</b> 节 · 美照 ${(m.photos||[]).length} 张 · 报告 ${m.reports.length} 份
                 </div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
@@ -2025,17 +2768,19 @@ function renderTeacherEnd() {
                 <button class="btn btn-black btn-sm" style="padding:4px 8px;font-size:11px;" onclick="openMakeReportModal('${m.id}')">📊 写报告</button>
               </div>
             </div>`;
-        }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:14px;">该分类暂无会员</div>'}
+        }).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:14px;">该分类暂无匹配会员</div>'}
       </div>`;
   }
 
-  // 绩效排行：清晰分为「👤 个人排行」和「👥 团队排行」（授课 + 业绩双榜！）
+  // 绩效排行：个人排行默认前5、可折叠展开前10 + 底部固定展示自己的名次！
   if (sess.tab === 'perf') {
     const mode = sess.perfRankMode;
+    const lim = sess.perfRankExpand ? 10 : 5;
     const pClasses = db.teachers.slice().sort((a,b) => b.monthClasses - a.monthClasses);
     const pSales = db.teachers.slice().sort((a,b) => b.monthSales - a.monthSales);
+    const myClassRank = pClasses.findIndex(x => x.id === t.id) + 1;
+    const mySalesRank = pSales.findIndex(x => x.id === t.id) + 1;
 
-    // 团队聚合数据
     const teamAgg = db.teams.map(tm => {
       const mems = db.teachers.filter(x => x.team === tm.name);
       const leader = db.teachers.find(x => x.id === tm.leaderId);
@@ -2050,17 +2795,20 @@ function renderTeacherEnd() {
 
     return `
       <div class="kpi-2">
-        <div class="stat-box"><div class="stat-num">¥${t.monthSales.toLocaleString()}</div><div class="stat-lbl">我的本月业绩（收款口径）</div></div>
-        <div class="stat-box"><div class="stat-num dark">${t.monthClasses} 节</div><div class="stat-lbl">我的本月授课（服务口径）</div></div>
+        <div class="stat-box"><div class="stat-num">¥${t.monthSales.toLocaleString()}</div><div class="stat-lbl">我的本月业绩（第 ${mySalesRank} 名）</div></div>
+        <div class="stat-box"><div class="stat-num dark">${t.monthClasses} 节</div><div class="stat-lbl">我的本月授课（第 ${myClassRank} 名）</div></div>
       </div>
       <div class="sub-tabs">
-        <button class="sub-tab ${mode==='personal'?'active':''}" onclick="sess.perfRankMode='personal';render()">👤 个人排行（授课 & 业绩）</button>
-        <button class="sub-tab ${mode==='team'?'active':''}" onclick="sess.perfRankMode='team';render()">👥 团队排行（授课 & 业绩）</button>
+        <button class="sub-tab ${mode==='personal'?'active':''}" onclick="sess.perfRankMode='personal';render()">👤 个人排行（前${lim} + 我的名次）</button>
+        <button class="sub-tab ${mode==='team'?'active':''}" onclick="sess.perfRankMode='team';render()">👥 团队排行（店庆常态PK）</button>
       </div>
       ${mode === 'personal' ? `
         <div class="card">
-          <div class="card-title"><span>🔥 本月授课 · 个人排行</span></div>
-          ${pClasses.map((x,i) => `
+          <div class="card-title">
+            <span>🔥 本月授课 · 个人排行（Top ${lim}）</span>
+            <button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11px;" onclick="sess.perfRankExpand=!sess.perfRankExpand;render()">${sess.perfRankExpand?'收起至前5 ▴':'展开前10 ▾'}</button>
+          </div>
+          ${pClasses.slice(0, lim).map((x,i) => `
             <div class="bar-row">
               <div class="bar-head">
                 <span style="display:flex;align-items:center;gap:6px;"><b>#${i+1} ${x.name}</b> <span style="font-size:11px;color:var(--muted);">(${x.team})</span> ${x.id===t.id?'<span class="badge b-red">我</span>':''}</span>
@@ -2068,10 +2816,17 @@ function renderTeacherEnd() {
               </div>
               <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.monthClasses/(pClasses[0]?.monthClasses||1)*100)}%;background:var(--black);"></div></div>
             </div>`).join('')}
+          <div class="my-rank-pin">
+            <span>📍 <b>我的当前名次：第 ${myClassRank} 名</b>（${t.name} · ${t.team}）</span>
+            <b style="color:var(--red);">${t.monthClasses} 节</b>
+          </div>
         </div>
         <div class="card">
-          <div class="card-title"><span>💰 本月业绩 · 个人排行</span></div>
-          ${pSales.map((x,i) => `
+          <div class="card-title">
+            <span>💰 本月业绩 · 个人排行（Top ${lim}）</span>
+            <button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11px;" onclick="sess.perfRankExpand=!sess.perfRankExpand;render()">${sess.perfRankExpand?'收起至前5 ▴':'展开前10 ▾'}</button>
+          </div>
+          ${pSales.slice(0, lim).map((x,i) => `
             <div class="bar-row">
               <div class="bar-head">
                 <span><b>#${i+1} ${x.name}</b> <span style="font-size:11px;color:var(--muted);">(${x.title})</span> ${x.id===t.id?'<span class="badge b-red">我</span>':''}</span>
@@ -2079,6 +2834,10 @@ function renderTeacherEnd() {
               </div>
               <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.monthSales/(pSales[0]?.monthSales||1)*100)}%;"></div></div>
             </div>`).join('')}
+          <div class="my-rank-pin">
+            <span>📍 <b>我的当前名次：第 ${mySalesRank} 名</b>（${t.name} · ${t.title}）</span>
+            <b style="color:var(--red);">¥${t.monthSales.toLocaleString()}</b>
+          </div>
         </div>
       ` : `
         <div class="card">
@@ -2148,7 +2907,7 @@ let tempPhotoUrl = '';
 function openSendPhotoModal(mid) {
   const m = db.members.find(x => x.id === mid); tempPhotoUrl = '';
   openModal(`📷 为 ${m.name} 上传课堂美照（直达会员端）`, `
-    <p style="font-size:12px;color:var(--gray);margin:0 0 10px;">上课时帮会员抓拍的训练美照，上传后会员可在「会员端 → 美照习惯」直接下载原图或一键配文案发朋友圈！</p>
+    <p style="font-size:12px;color:var(--gray);margin:0 0 10px;">上课时帮会员抓拍的训练美照，上传后会员可在「会员端 → 📸 美图」直接下载原图或一键配文案发朋友圈！</p>
     <div style="display:flex;gap:8px;margin-bottom:10px;">
       <button class="btn btn-red btn-sm" style="flex:1;" onclick="document.getElementById('classPhotoIn').click()">📷 拍照 / 从相册选美照</button>
       <button class="btn btn-ghost btn-sm" onclick="useMockClassPhoto('${m.name}')">⚡ 测试模拟美照</button>
@@ -2188,7 +2947,7 @@ function openBuyCardFlow(pid) {
 }
 function renderBuyStep1() {
   const d = sess.buyDraft, p = db.products.find(x => x.id === d.productId);
-  openModal(`开单购卡（1/3 填写信息与赠品）`, `
+  openModal(`私教购卡（1/3 填写信息与赠品）`, `
     <div class="prod-cover" style="background-image:url('${getProductCoverUrl(p)}');height:96px;border-radius:12px;margin-bottom:10px;">
       <span class="badge" style="background:rgba(200,10,14,0.9);color:#fff;width:fit-content;">${p.cardType}·${p.sessions}节/${p.validDays}天</span>
       <div><div style="font-size:16px;font-weight:800;">${p.name}</div><div style="font-size:12px;opacity:0.92;">单价 ¥${p.price}</div></div>
@@ -2305,21 +3064,23 @@ function submitSignedOrder() {
   db.orders.unshift(ordObj);
   p.stock = Math.max(0, p.stock - d.qty);
 
-  // ★ 核心升级第5项：开完卡立即自动计入服务老师的会员名单！
+  // ★ 购卡提交立即自动加入服务老师会员名单（待财务审核通过后自动生成卡项并升级持卡会员）
   let m = db.members.find(x => x.phone === d.phone);
-  const pendingCard = { id: uid('mc'), orderId: oid, name: p.name, cardType: p.cardType, remaining: 0, total: p.sessions * d.qty, expireDate: '待财务激活', status: '待财务审核' };
   if (!m) {
     db.members.unshift({
-      id: uid('m'), name: d.memberName, phone: d.phone, pwd: '123456', venueId: v.id, teacherId: st.id,
-      status: 'pending_audit', lastVisitDaysAgo: 0, birthdayMonth: 12, birthdayClaimed: false,
-      points: 50, monthBookings: 0, cards: [pendingCard], photos: [], reports: [], classRecords: []
+      id: uid('m'), name: d.memberName, phone: d.phone, pwd: '123456', brand: st.brand || '曲线森林', teacherId: st.id,
+      memberType: '持卡会员', status: 'pending_audit', lastVisitDaysAgo: 0, birthday: '12-29', birthdayClaimed: false,
+      points: 50, monthBookings: 0, totalClasses: 0, milestone100Claimed: false,
+      referredBy: null, referralRewarded: false, trialCard: null, postureEval: null,
+      pointHistory: [{ date: TODAY_STR, delta: +50, reason: '签约欢迎积分', note: p.name }],
+      redeemHistory: [], photos: [], reports: [], classRecords: []
     });
   } else {
     m.teacherId = st.id;
-    m.cards.unshift(pendingCard);
+    m.memberType = '持卡会员';
   }
   saveDB(); closeModal('commonModal'); render();
-  showToast(`🎉 电子合同已签！「${d.memberName}」已自动加入 ${st.name}老师的会员名单，等待财务审核激活卡次！`);
+  showToast(`🎉 电子合同已签！「${d.memberName}」已自动关联至 ${st.name}老师，财务审核后将自动生成卡项！`);
 }
 
 function openMakeReportModal(mid) {
@@ -2403,7 +3164,8 @@ function renderVenueBoard(canBook) {
         <button class="sub-tab ${sub==='myfold'?'active':''}" onclick="sess.bookingSubView='myfold';render()">📋 按天折叠</button>
         ${sess.end==='admin'?`<button class="sub-tab ${sub==='logs'?'active':''}" onclick="sess.bookingSubView='logs';render()">📜 约课日志</button>`:''}
       </div>
-      <div style="display:flex;gap:5px;">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="const n=runAutoCheckin(false);if(!n)showToast('⚡ 当前暂无已过下课时间的待核销预约');else render()">⚡ 检测自动核销</button>
         <button class="btn btn-ghost btn-sm" onclick="copyTodayBroadcast()">📋 群播报</button>
         ${sess.end==='admin'?`<button class="btn btn-black btn-sm" onclick="openLockRoomModal()">🔒 锁教室</button>`:''}
       </div>
@@ -2438,8 +3200,8 @@ function renderVenueBoard(canBook) {
           const placed = rBks.map(b => { let ln = laneEnds.findIndex(et => et <= b.startMin); if (ln===-1){ ln=laneEnds.length; laneEnds.push(b.startMin+b.durMin); } else laneEnds[ln]=b.startMin+b.durMin; return {b,ln}; });
           const lanes = Math.max(r.cap, laneEnds.length, 1);
           const bHtml = placed.map(({b, ln}) => {
-            const top = Math.max(0,(b.startMin-openMin)*pxPerMin)+1, h = Math.max(24,b.durMin*pxPerMin-2), w = 100/lanes, cs = BOOK_COURSES[b.course]||BOOK_COURSES['私教课'], done = b.status==='completed';
-            return `<div class="bk-card" style="top:${top}px;height:${h}px;left:calc(${ln*w}% + 2px);width:calc(${w}% - 4px);background:${done?'#E8F5EE':cs.bg};border-left-color:${done?'#2F7D57':cs.border};color:${done?'#1E5C3E':cs.text};" onclick="openBookingAction('${b.id}')"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.teacherName}·${b.studentName}</div><div>${minToTime(b.startMin)} ${done?'✓已消':''}</div></div>`;
+            const top = Math.max(0,(b.startMin-openMin)*pxPerMin)+1, h = Math.max(24,b.durMin*pxPerMin-2), w = 100/lanes, cs = getCourseStyle(b.course), done = b.status==='completed';
+            return `<div class="bk-card" style="top:${top}px;height:${h}px;left:calc(${ln*w}% + 2px);width:calc(${w}% - 4px);background:${done?'#E8F5EE':cs.bg};border-left-color:${done?'#2F7D57':cs.border};color:${done?'#1E5C3E':cs.text};" onclick="openBookingAction('${b.id}')"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.teacherName}·${b.studentName}</div><div>${minToTime(b.startMin)} ${done?(b.autoChecked?'⚡自动消':'✓已消'):''}</div></div>`;
           }).join('');
           const lHtml = rLks.map(l => `<div class="lock-card" style="top:${Math.max(0,(l.startMin-openMin)*pxPerMin)+1}px;height:${Math.max(28,(l.endMin-l.startMin)*pxPerMin-2)}px;" onclick="openLockDetail('${l.id}')">🔒 ${l.reason}<br/>${minToTime(l.startMin)}-${minToTime(l.endMin)}</div>`).join('');
           return `<div class="r-col">${Array.from({length:slots},(_,i)=>`<div class="s-cell" onclick="${canBook?`openAddBookingModal('${v.id}','${r.id}',${openMin+i*30})`:''}">+</div>`).join('')}${bHtml}${lHtml}</div>`;
@@ -2452,7 +3214,10 @@ function openAddBookingModal(vid, rid, sm, editBk = null) {
   sess.editingBkId = editBk ? editBk.id : null;
   const v = db.venues.find(x=>x.id===(editBk?editBk.venueId:vid));
   const initS = editBk ? editBk.startMin : sm, initE = editBk ? (editBk.startMin + editBk.durMin) : (sm + 60);
-  openModal(editBk ? '✏️ 修改预约时间' : `预约 ${v.name} 教室`, `
+  const targetTid = editBk ? editBk.teacherId : (sess.end === 'teacher' ? sess.userId : db.teachers[0]?.id);
+  const myMems = sess.end === 'teacher' ? db.members.filter(m => m.teacherId === targetTid) : db.members;
+  const courseList = (db.courseTypes && db.courseTypes.length) ? db.courseTypes : Object.keys(BOOK_COURSES);
+  openModal(editBk ? '✏️ 修改预约时间' : `预约 ${v.name} 教室（下拉选会员 · 不显余课 · 到点自动核销）`, `
     <div class="form-row">
       <div class="form-group"><label class="form-label">日期</label><input type="date" class="form-control" id="abDate" value="${editBk?editBk.date:sess.selectedDate}" /></div>
       <div class="form-group"><label class="form-label">教室</label><select class="form-control" id="abRoom">${v.rooms.map(rm=>`<option value="${rm.id}" ${rm.id===(editBk?editBk.roomId:rid)?'selected':''}>${rm.name}(可约${rm.cap}组)</option>`).join('')}</select></div>
@@ -2463,30 +3228,46 @@ function openAddBookingModal(vid, rid, sm, editBk = null) {
     </div>
     <div class="form-group"><label class="form-label">快捷时长</label><div class="dur-pills">${[45,60,75,90,120].map(m=>`<div class="dur-p" onclick="setQuickEnd(${m})">${m===120?'2小时':m+'分'}</div>`).join('')}</div></div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">会员姓名 *(必填)</label><input class="form-control" id="abMemName" list="memDL" value="${editBk?editBk.studentName:''}" placeholder="输入或选择会员" /><datalist id="memDL">${db.members.map(m=>`<option value="${m.name}">`).join('')}</datalist></div>
-      <div class="form-group"><label class="form-label">课程类型</label><select class="form-control" id="abCourse">${Object.keys(BOOK_COURSES).map(c=>`<option value="${c}" ${editBk&&editBk.course===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="form-group">
+        <label class="form-label">选择关联会员 *(姓名+尾号防重名)</label>
+        <select class="form-control" id="abMemSel">
+          ${myMems.map(m => `<option value="${m.id}" ${(editBk && (editBk.memberId===m.id || editBk.studentName===m.name))?'selected':''}>${m.name}（尾号${m.phone.slice(-4)} · ${m.memberType||'持卡'}）</option>`).join('')}
+          ${!myMems.length ? '<option value="">暂无关联会员（请联系总部绑定）</option>' : ''}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">课程 / 体验类型（同步超管配置）</label>
+        <select class="form-control" id="abCourse">${courseList.map(c=>`<option value="${c}" ${editBk&&editBk.course===c?'selected':''}>${c}</option>`).join('')}</select>
+      </div>
     </div>
-    <div class="form-group"><label class="form-label">服务老师</label><select class="form-control" id="abTea" ${sess.end==='teacher'?'disabled':''}>${db.teachers.map(t=>`<option value="${t.id}" ${t.id===(editBk?editBk.teacherId:sess.userId)?'selected':''}>${t.name}老师</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">服务老师</label><select class="form-control" id="abTea" ${sess.end==='teacher'?'disabled':''} onchange="refreshBookingMemberList(this.value)">${db.teachers.map(t=>`<option value="${t.id}" ${t.id===targetTid?'selected':''}>${t.name}老师</option>`).join('')}</select></div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">💡 约课不展示剩余卡次（扣卡以随心鱼为准）；下课时间到点未手动点核销时系统将自动核销累计课时。</div>
     <button class="btn btn-red btn-block" onclick="submitNewBooking('${v.id}')">${editBk?'保存修改':'确认锁房'}</button>
   `);
+}
+function refreshBookingMemberList(tid) {
+  const sel = document.getElementById('abMemSel'); if (!sel) return;
+  const list = sess.end === 'admin' ? db.members : db.members.filter(m => m.teacherId === tid);
+  sel.innerHTML = list.map(m => `<option value="${m.id}">${m.name}（尾号${m.phone.slice(-4)} · ${m.memberType||'持卡'}）</option>`).join('') || '<option value="">暂无关联会员</option>';
 }
 function setQuickEnd(mins) { const s = timeToMin(document.getElementById('abStart').value); document.getElementById('abEnd').value = minToTime(Math.min(22*60, s + mins)); }
 function openEditBookingModal(bkId) { const b = db.bookings.find(x => x.id === bkId); if (b) openAddBookingModal(b.venueId, b.roomId, b.startMin, b); }
 function submitNewBooking(vid) {
   const date = document.getElementById('abDate').value, rid = document.getElementById('abRoom').value;
   const sm = timeToMin(document.getElementById('abStart').value), em = timeToMin(document.getElementById('abEnd').value);
-  const studentName = document.getElementById('abMemName').value.trim(), course = document.getElementById('abCourse').value, tid = document.getElementById('abTea').value;
-  if (!studentName) return showToast('请填写会员姓名（必填）');
+  const mid = document.getElementById('abMemSel').value, course = document.getElementById('abCourse').value, tid = document.getElementById('abTea').value;
+  const m = db.members.find(x => x.id === mid);
+  if (!m) return showToast('请选择您名下的会员（如需新增老客请联系总部录入并绑定）');
   const err = checkBookingRuleAndConflict({ venueId: vid, roomId: rid, teacherId: tid, date, startMin: sm, endMin: em, ignoreId: sess.editingBkId });
   if (err) return showToast(err);
-  const t = db.teachers.find(x => x.id === tid), m = db.members.find(x => x.name === studentName);
+  const t = db.teachers.find(x => x.id === tid);
   if (sess.editingBkId) {
     const b = db.bookings.find(x => x.id === sess.editingBkId);
-    Object.assign(b, { date, roomId: rid, startMin: sm, durMin: em - sm, studentName, memberId: m?.id||'', course, teacherId: tid, teacherName: t.name });
-    addOpLog('修改预约', `修改 ${studentName} 预约至 ${date} ${minToTime(sm)}-${minToTime(em)}`); showToast('✅ 已修改时间');
+    Object.assign(b, { date, roomId: rid, startMin: sm, durMin: em - sm, studentName: m.name, studentPhone: m.phone, memberId: m.id, course, teacherId: tid, teacherName: t.name });
+    addOpLog('修改预约', `修改 ${m.name}(尾号${m.phone.slice(-4)}) 预约至 ${date} ${minToTime(sm)}-${minToTime(em)}`); showToast('✅ 已修改时间');
   } else {
-    db.bookings.push({ id: uid('bk'), venueId: vid, roomId: rid, teacherId: tid, teacherName: t.name, memberId: m?.id||'', studentName, course, date, startMin: sm, durMin: em - sm, status: 'booked' });
-    addOpLog('新增预约', `${t.name}老师约 ${date} ${minToTime(sm)} ${course}（${studentName}）`); showToast('🎉 预约锁房成功');
+    db.bookings.push({ id: uid('bk'), venueId: vid, roomId: rid, teacherId: tid, teacherName: t.name, memberId: m.id, studentName: m.name, studentPhone: m.phone, course, date, startMin: sm, durMin: em - sm, status: 'booked' });
+    addOpLog('新增预约', `${t.name}老师约 ${date} ${minToTime(sm)} ${course}（${m.name}·尾号${m.phone.slice(-4)}）`); showToast('🎉 预约锁房成功');
   }
   sess.selectedDate = date; saveDB(); closeModal('commonModal'); render();
 }
@@ -2498,24 +3279,21 @@ function openBookingAction(bkId) {
   const b = db.bookings.find(x=>x.id===bkId); if (!b) return;
   openModal(`排课详情 · ${b.studentName}`, `
     <div style="font-size:13px;background:var(--paper);padding:11px;border-radius:10px;margin-bottom:12px;line-height:1.8;">
-      <div><b>会员：</b>${b.studentName} · <b>服务老师：</b>${b.teacherName}老师</div>
+      <div><b>会员：</b>${b.studentName}${b.studentPhone ? `（尾号${b.studentPhone.slice(-4)}）` : ''} · <b>服务老师：</b>${b.teacherName}老师</div>
       <div><b>时间：</b>${b.date} ${minToTime(b.startMin)}-${minToTime(b.startMin+b.durMin)}（${b.durMin}分钟）</div>
-      <div><b>课程：</b><span class="badge b-red">${b.course}</span> · <b>状态：</b>${b.status==='completed'?'✅ 已消课':'待上课'}</div>
+      <div><b>课程：</b><span class="badge b-red">${b.course}</span> · <b>状态：</b>${b.status==='completed'?(b.autoChecked?'⚡ 已自动核销':'✅ 已手动核销'):'待上课（下课到点自动核销）'}</div>
     </div>
-    ${b.status==='booked' ? `<div style="display:flex;gap:6px;"><button class="btn btn-green" style="flex:1;" onclick="completeBooking('${b.id}')">✅ 核销消课</button><button class="btn btn-black" onclick="closeModal('commonModal');openEditBookingModal('${b.id}')">✏️ 改时间</button><button class="btn btn-danger" onclick="cancelBookingItem('${b.id}')">取消</button></div>` : ''}
+    ${b.status==='booked' ? `<div style="display:flex;gap:6px;"><button class="btn btn-green" style="flex:1;" onclick="completeBooking('${b.id}')">✅ 确认核销上课</button><button class="btn btn-black" onclick="closeModal('commonModal');openEditBookingModal('${b.id}')">✏️ 改时间</button><button class="btn btn-danger" onclick="cancelBookingItem('${b.id}')">取消</button></div>` : ''}
   `);
 }
 function completeBooking(bkId) {
-  const b = db.bookings.find(x=>x.id===bkId); b.status = 'completed';
-  const t = db.teachers.find(x=>x.id===b.teacherId); if (t) { t.monthClasses += 1; t.totalClasses += 1; }
-  const m = db.members.find(x=>x.id===b.memberId), v = db.venues.find(x=>x.id===b.venueId);
-  if (m) {
-    const card = m.cards.find(c => c.remaining > 0); if (card) card.remaining -= 1;
-    m.monthBookings += 1; m.points += 50; m.lastVisitDaysAgo = 0;
-    m.classRecords.unshift({ date: b.date, time: `${minToTime(b.startMin)}-${minToTime(b.startMin+b.durMin)}`, venue: v?.name||'', teacher: b.teacherName, course: card?card.name:b.course, cardUsed: '-1节' });
-  }
-  addOpLog('核销消课', `核销 ${b.studentName}（${b.teacherName}老师）`);
-  saveDB(); closeModal('commonModal'); render(); showToast(`✅ 消课成功！已计入 ${b.teacherName}老师本月授课！`);
+  const b = db.bookings.find(x=>x.id===bkId);
+  if (!b) return;
+  const m = db.members.find(x => x.id === b.memberId);
+  const wasRefUnrewarded = !!(m && m.referredBy && !m.referralRewarded);
+  settleBookingCheckin(b, false);
+  saveDB(); closeModal('commonModal'); render();
+  showToast(wasRefUnrewarded ? `✅ 核销成功！体验客已到店上课，推荐人自动获赠 +${db.memberPointRules?.referralVerified||300} 积分！` : `✅ 核销成功！已累计 ${b.teacherName}老师本月授课与会员累计课时！`);
 }
 function openLockRoomModal() {
   const v = db.venues.find(x => x.id === sess.selectedVenueId) || db.venues[0];
@@ -2548,37 +3326,72 @@ function copyTodayBroadcast() {
 }
 
 // ============================================================
-// 6. 👤 会员端（含老师回传课堂美照下载与一键生成朋友圈大片）
+// 6. 👤 会员端（80%透明无余课 · 瑞幸式转介绍裂变 · 独立美图/饮食 · 体验会员 & AI体态初评 · 积分兑换历史）
 // ============================================================
 function renderMemberEnd() {
   const m = db.members.find(x => x.id === sess.userId) || db.members[0];
+  const isTrial = m.memberType === '体验会员';
+  const rules = db.memberPointRules || { classCheckin: 50, referralVerified: 300, milestone100: 500, referralCashDesc: '' };
 
   if (sess.tab === 'results') {
-    const rank = db.members.slice().sort((a,b) => b.monthBookings - a.monthBookings);
-    const pendingOrd = db.orders.filter(o => o.phone === m.phone && o.status === 'pending');
-    return `
-      <div class="editorial-hero">
-        <img src="${MEDIA.equip}" alt="曲线森林 1V1普拉提美学空间" />
-        <div class="editorial-hero-ov">
-          <div class="ed-kicker">QUXIANSENLIN · MEMBER JOURNEY</div>
-          <div>
-            <div class="ed-title">遇见更舒展的曲线 · ${m.name}</div>
-            <div class="ed-sub">本月已专注完成 ${m.monthBookings} 节私教精练 · 每一次核心呼吸都在雕刻更好的体态</div>
+    // ★ 体验会员专属首屏：无合同客户进来第一眼就是「我的 1V1 体验卡」+「AI 体态初评」
+    if (isTrial) {
+      const tc = m.trialCard || { title: '1V1 大器械普拉提专属体验卡', expiresAt: ADD_DAYS(1) + ' 23:59', used: false, fromName: '曲线森林' };
+      return `
+        <div class="trial-vip-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="badge" style="background:var(--gold);color:#fff;">🎫 体验会员专属资格</span>
+            <span style="font-size:11px;color:#F3C4B8;">${tc.used ? '✅ 已核销体验' : '⏳ 24h 有效 · 限领 1 次'}</span>
+          </div>
+          <div style="font-size:19px;font-weight:800;letter-spacing:0.5px;">${tc.title}</div>
+          <div style="font-size:12px;color:rgba(239,226,218,0.88);margin-top:6px;line-height:1.6;">
+            您已获得 <b>1 次全国曲线森林 1V1 大器械体验资格</b><br/>
+            推荐好友：${tc.fromName || '品牌邀请'} · 有效期至：${tc.expiresAt}
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-red btn-sm" style="flex:1;" onclick="openPostureEvalModal('${m.id}')">🪞 先做 AI 体态初评（约课推荐）</button>
+            <button class="btn btn-ghost btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="showToast('已为您跳过初评，请直接联系专属老师或门店管家到店体验！')">跳过·线下直接体验</button>
           </div>
         </div>
-      </div>
 
-      <div class="card" style="background:linear-gradient(135deg,#C80A0E 0%,#8E070A 55%,#2E2D2C 100%);color:#fff;border:none;box-shadow:0 10px 26px rgba(200,10,14,0.28);">
-        <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;opacity:0.92;letter-spacing:0.8px;">曲线森林 QUXIANSENLIN · 尊享私教卡</span><span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">全国通约</span></div>
-        ${m.cards.map(c => `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.18);display:flex;justify-content:space-between;align-items:baseline;"><div><b style="font-size:15px;">${c.name}</b> <span style="font-size:11px;opacity:0.85;">(${c.cardType} · ${c.expireDate})</span></div><div style="font-size:20px;font-weight:800;">余 ${c.remaining}<span style="font-size:11px;font-weight:400;">/${c.total}节</span></div></div>`).join('')}
-        ${pendingOrd.length ? `<div style="margin-top:8px;font-size:11px;background:rgba(0,0,0,0.25);padding:5px 8px;border-radius:8px;">⏳ 您有 ${pendingOrd.length} 笔新购卡订单正待财务审核激活</div>` : ''}
-      </div>
+        ${m.postureEval ? renderPostureResultCard(m) : `
+          <div class="card" style="border-left:4px solid var(--gold);">
+            <div class="card-title"><span>🪞 AI 体态初评（在家对镜自拍测算）</span><span class="badge b-gold">可跳过</span></div>
+            <div style="font-size:12px;color:var(--gray);line-height:1.65;margin-bottom:10px;">
+              到店体验前花 30 秒上传一张居家正面/侧面照，系统智能生成《体态初评报告》，帮您精准匹配最适合的 1V1 私教体验或筋膜刀舒缓体验！
+            </div>
+            <button class="btn btn-black btn-block" onclick="openPostureEvalModal('${m.id}')">📷 立即上传照片测算体态</button>
+          </div>
+        `}
 
-      <div class="card">
-        <div class="card-title"><span>✨ 曲线森林 · 新品课程与品牌活动</span><span class="badge b-red">限时礼遇</span></div>
+        <div class="card">
+          <div class="card-title"><span>✨ 了解曲线森林 · 品牌课程与活动</span></div>
+          <div class="act-grid">
+            ${db.activities.map(act => `
+              <div class="act-card" onclick="openActivityDetailModal('${act.id}')">
+                <img src="${MEDIA[act.imgKey] || MEDIA.equip}" alt="${act.title}" />
+                <div class="act-card-ov">
+                  <span class="badge" style="background:var(--red);color:#fff;width:fit-content;font-size:10px;">${act.tag}</span>
+                  <div>
+                    <div style="font-size:13px;font-weight:800;line-height:1.3;">${act.title}</div>
+                    <div style="font-size:10px;color:rgba(239,226,218,0.9);margin-top:2px;">点击查看图文详情 ›</div>
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    // ★ 持卡会员首页（80% 透明：隐藏剩余卡次；顶层合并品牌活动图文详情；第二顺位前置瑞幸式转介绍裂变！）
+    const rank = db.members.filter(x => x.memberType !== '体验会员').slice().sort((a,b) => (b.monthBookings||0) - (a.monthBookings||0));
+    const myInviteCode = `QXSL-${m.phone.slice(-4)}`;
+    return `
+      <!-- 1. 合并清爽版：曲线森林品牌活动画廊（点击进入图文详情页） -->
+      <div class="card" style="padding:12px;">
+        <div class="card-title" style="margin-bottom:8px;"><span>✨ 曲线森林 · 品牌活动与新品礼遇</span><span class="badge b-red">点图看详情</span></div>
         <div class="act-grid">
           ${db.activities.map(act => `
-            <div class="act-card" onclick="showToast('✨ 已了解「${act.title}」，可直接联系您的专属老师预约体验！')">
+            <div class="act-card" onclick="openActivityDetailModal('${act.id}')">
               <img src="${MEDIA[act.imgKey] || MEDIA.equip}" alt="${act.title}" />
               <div class="act-card-ov">
                 <span class="badge" style="background:var(--red);color:#fff;width:fit-content;font-size:10px;">${act.tag}</span>
@@ -2591,28 +3404,112 @@ function renderMemberEnd() {
         </div>
       </div>
 
+      <!-- 2. 醒目前置：瑞幸式转介绍裂变海报卡（专属邀请码 + 24h体验课领取 + 到店核销得积分防薅羊毛） -->
+      <div class="ref-hero-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">🔥 邀请好友 · 瑞幸式福利裂变</span>
+          <span style="font-size:11px;color:#F3C4B8;">专属码：<b style="background:#fff;color:var(--red);padding:2px 8px;border-radius:6px;margin-left:3px;">${myInviteCode}</b></span>
+        </div>
+        <div style="font-size:17px;font-weight:800;margin-top:7px;">请闺蜜免费练 1 节 1V1 大器械普拉提</div>
+        <div style="font-size:11px;color:rgba(239,226,218,0.92);margin-top:3px;">${rules.referralCashDesc || '好友到店核销体验课您得 +300 积分，开卡成交客服再发 100 元现金奖金！'}</div>
+        <div class="ref-step-row">
+          <div class="ref-step"><b>① 发海报/报码</b><br/>好友24h内限领1次</div>
+          <div class="ref-step"><b>② 好友到店核销</b><br/>防薅羊毛·自动+${rules.referralVerified}分</div>
+          <div class="ref-step"><b>③ 好友成交开卡</b><br/>人工再奖100元现金</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn btn-sm" style="flex:1;background:#fff;color:var(--red);font-weight:800;" onclick="generateReferralPoster('${m.id}')">🖼️ 生成转介绍海报</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.32);" onclick="openTrialRegisterModal('${myInviteCode}','${m.name}')">🔗 体验好友领取页</button>
+          <button class="btn btn-sm" style="background:rgba(0,0,0,0.32);color:#EFE2DA;" onclick="navigator.clipboard?.writeText('我在曲线森林练普拉提超有感觉！打开注册页填我的邀请码 ${myInviteCode}，24小时内免费领1节1V1大器械体验课✨');showToast('✅ 邀请码文案已复制')">复制码</button>
+        </div>
+      </div>
+
+      <!-- 3. 累计成就 + AI体态初评 -->
+      <div class="card" style="background:linear-gradient(135deg,#FFFDFB,#F6EDE7);border-color:#E5D5CA;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-size:11px;color:var(--gray);">您在曲线森林的专注累计</div>
+            <div style="font-size:22px;font-weight:800;color:var(--black);margin-top:2px;">累计上课 <span style="color:var(--red);font-size:28px;">${m.totalClasses||0}</span> 节</div>
+            <div style="font-size:11px;color:var(--gray);margin-top:2px;">归属品牌：${m.brand||'曲线森林'} · 全国门店通练（卡次详情可随时咨询专属客服）</div>
+          </div>
+          <button class="btn btn-black btn-sm" style="white-space:nowrap;" onclick="openPostureEvalModal('${m.id}')">🪞 AI体态初评</button>
+        </div>
+      </div>
+      ${m.postureEval ? renderPostureResultCard(m) : ''}
+
       <div class="card">
         <div class="card-title"><span>📊 我的专属训练报告（${m.reports.length}）</span></div>
         ${m.reports.map(r => `<div class="list-item" style="display:block;border-left:3.5px solid var(--red);"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b>${r.period}</b><span class="badge b-gold">${r.waistDiff}</span></div><div style="font-size:12px;color:var(--red-dark);font-weight:600;margin-bottom:3px;">体态改善：${r.posture}</div><div style="font-size:12px;color:var(--gray);">“${r.summary}” — ${r.teacher}老师</div></div>`).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无训练报告</div>'}
       </div>
       <div class="card">
         <div class="card-title"><span>🏆 本月约课自律排行</span></div>
-        ${rank.map((rm,i) => `<div class="list-item" style="padding:7px 10px;${rm.id===m.id?'border-color:var(--red);background:var(--red-soft);':''}"><div><b style="color:${i===0?'var(--red)':'var(--black)'};">#${i+1} ${rm.name}</b> ${rm.id===m.id?'<span class="badge b-red">我</span>':''}</div><span style="font-size:12px;">本月已约 <b>${rm.monthBookings}</b> 节</span></div>`).join('')}
+        ${rank.map((rm,i) => `<div class="list-item" style="padding:7px 10px;${rm.id===m.id?'border-color:var(--red);background:var(--red-soft);':''}"><div><b style="color:${i===0?'var(--red)':'var(--black)'};">#${i+1} ${rm.name}</b> ${rm.id===m.id?'<span class="badge b-red">我</span>':''}</div><span style="font-size:12px;">本月 <b>${rm.monthBookings||0}</b> 节 · 累 ${rm.totalClasses||0} 节</span></div>`).join('')}
       </div>
       <div class="card">
-        <div class="card-title"><span>📅 上课记录</span></div>
-        ${m.classRecords.map(cr => `<div class="list-item"><div><b>${cr.course}</b> · ${cr.teacher}老师<div style="font-size:11px;color:var(--gray);">${cr.date} ${cr.time} · ${cr.venue}</div></div><span class="badge b-dark">${cr.cardUsed}</span></div>`).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无记录</div>'}
+        <div class="card-title"><span>📅 上课记录（最近核销）</span></div>
+        ${m.classRecords.map(cr => `<div class="list-item"><div><b>${cr.course}</b> · ${cr.teacher}老师<div style="font-size:11px;color:var(--gray);">${cr.date} ${cr.time} · ${cr.venue}</div></div><span class="badge b-green">${cr.cardUsed||'已完成'}</span></div>`).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无记录</div>'}
       </div>`;
   }
 
-  if (sess.tab === 'habits') {
+  // ★ 独立页面 1：📸 美图（以高质感图片信息流为主 + 底部「朋友圈推荐」一键选图选文案生成大片）
+  if (sess.tab === 'photos') {
     const photos = m.photos || [];
+    const selIdx = Math.min(sess.selectedPhotoIdx || 0, Math.max(0, photos.length - 1));
+    return `
+      <div class="editorial-hero" style="min-height:108px;">
+        <img src="${MEDIA.service}" alt="曲线森林课堂美图" />
+        <div class="editorial-hero-ov" style="min-height:108px;">
+          <div class="ed-kicker">QUXIANSENLIN · STUDIO GALLERY</div>
+          <div>
+            <div class="ed-title">我的课堂美图库（${photos.length} 张）</div>
+            <div class="ed-sub">老师上课时帮您抓拍的优雅瞬间自动沉淀于此 · 点选任意美照一键生成朋友圈大片</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:#F0C5C7;">
+        <div class="card-title"><span>📸 课堂美照信息流（点击选中用于发圈）</span><span class="badge b-red">可存原图</span></div>
+        ${photos.length ? `
+          <div class="photo-grid">
+            ${photos.map((ph, idx) => `
+              <div class="photo-pick-tile ${idx===selIdx?'selected':''}" onclick="sess.selectedPhotoIdx=${idx};sess.posterPhotoData='${ph.dataUrl}';render()">
+                <img src="${ph.dataUrl}" alt="课堂美照" />
+                <span class="photo-pick-chk">${idx===selIdx?'✓':idx+1}</span>
+                <div class="photo-tile-ft">
+                  <div style="font-weight:700;margin-bottom:2px;">${ph.teacher}老师 · ${ph.date}</div>
+                  <div style="color:var(--gray);margin-bottom:6px;">${ph.note}</div>
+                  <button class="btn btn-ghost btn-sm btn-block" style="padding:4px 6px;font-size:11px;" onclick="event.stopPropagation();downloadRawPhoto('${m.id}',${idx})">📥 下载高清原图</button>
+                </div>
+              </div>`).join('')}
+          </div>` : '<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px;">老师上课时帮您抓拍的训练美照会自动回传到这里，也可以先从手机相册选图发朋友圈哦~</div>'}
+      </div>
+
+      <!-- 底部固定亮点：朋友圈推荐（选1张照片 + 选1句文案 + 一键生成） -->
+      <div class="card" style="background:linear-gradient(180deg,#FFFFFF,#FBF5F1);border-color:rgba(200,10,14,0.32);">
+        <div class="card-title"><span>✨ 朋友圈推荐 · 一键生成红黑大片</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--gray);">当前配图：<b>${sess.posterPhotoData ? '已选中美照 ✓' : (photos[selIdx] ? `课堂美照 #${selIdx+1}` : '品牌默认大片')}</b></span>
+          <button class="btn btn-black btn-sm" onclick="document.getElementById('momentPhotoIn').click()">📷 改从手机相册选图</button>
+          <input type="file" id="momentPhotoIn" accept="image/*" style="display:none;" onchange="handleMomentPhoto(event)" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">精选朋友圈高级文案（点选或自由修改）：</label>
+          <select class="form-control" style="margin-bottom:6px;" onchange="sess.posterCaption=this.value;document.getElementById('customCap').value=this.value;">
+            ${MOMENT_CAPTIONS.map(c => `<option value="${c}" ${c===sess.posterCaption?'selected':''}>${c.slice(0,28)}...</option>`).join('')}
+          </select>
+          <textarea class="form-control" id="customCap" rows="2" oninput="sess.posterCaption=this.value">${sess.posterCaption}</textarea>
+        </div>
+        <button class="btn btn-red btn-block" style="padding:11px;font-size:14px;" onclick="if(!sess.posterPhotoData&&db.members.find(x=>x.id==='${m.id}')?.photos?.[${selIdx}]){sess.posterPhotoData=db.members.find(x=>x.id==='${m.id}').photos[${selIdx}].dataUrl;}generateMomentPoster('${m.id}')">✨ 一键生成曲线森林朋友圈海报</button>
+      </div>`;
+  }
+
+  // ★ 独立页面 2：🥗 饮食（零存储 · 多选智能 · 每日自动不重样图文健康饮食字典）
+  if (sess.tab === 'diet') {
     const diet = computeTodayDiet();
     return `
-      <!-- 零存储 · 智能多选每日图文健康饮食推荐 -->
       <div class="card" style="padding:14px 13px;">
         <div class="card-title" style="margin-bottom:8px;">
-          <span>🥗 今日智能健康饮食推荐</span>
+          <span>🥗 曲线森林 · 今日智能健康饮食字典</span>
           <button class="btn btn-ghost btn-sm" style="padding:3px 9px;font-size:11px;" onclick="shuffleTodayDiet()">🔄 换一组今日搭配</button>
         </div>
 
@@ -2642,7 +3539,7 @@ function renderMemberEnd() {
 
         <div class="diet-macro-bar">
           <div style="font-size:11px;color:var(--black);font-weight:600;">
-            ✨ 实时推算逻辑：已为您多选组合 <b style="color:var(--red);">【${diet.goals.join(' + ')}】</b>${diet.filters.length?` 并严格过滤 <b>【${diet.filters.join('、')}】</b>`:''}，自动生成今日不重样图文三餐：
+            ✨ 实时推算：已为您多选组合 <b style="color:var(--red);">【${diet.goals.join(' + ')}】</b>${diet.filters.length?` 并严格过滤 <b>【${diet.filters.join('、')}】</b>`:''}，自动生成今日不重样图文三餐：
           </div>
           <div class="diet-macro-grid">
             <div class="diet-m-cell"><div class="diet-m-val">${diet.totalKcal}</div><div class="diet-m-lbl">今日总热量(kcal)</div></div>
@@ -2675,57 +3572,13 @@ function renderMemberEnd() {
               <div class="meal-tip">💡 <b>普拉提配合建议：</b>${item.tip}</div>
             </div>
           </div>`).join('')}
-      </div>
-
-      <!-- 老师课堂拍的美照回传相册 -->
-      <div class="card" style="border-color:#F0C5C7;">
-        <div class="card-title"><span>📸 老师为我拍的课堂美照（${photos.length}张）</span><span class="badge b-red">可下载 / 发朋友圈</span></div>
-        ${photos.length ? `
-          <div class="photo-grid">
-            ${photos.map((ph, idx) => `
-              <div class="photo-tile">
-                <img src="${ph.dataUrl}" alt="课堂美照" />
-                <div class="photo-tile-ft">
-                  <div style="font-weight:600;margin-bottom:3px;">${ph.teacher}老师 · ${ph.date}</div>
-                  <div style="color:var(--gray);margin-bottom:6px;">${ph.note}</div>
-                  <div style="display:flex;gap:4px;">
-                    <button class="btn btn-ghost btn-sm" style="flex:1;padding:4px 4px;font-size:11px;" onclick="downloadRawPhoto('${m.id}',${idx})">📥 原图</button>
-                    <button class="btn btn-red btn-sm" style="flex:1;padding:4px 4px;font-size:11px;" onclick="useTeacherPhotoForPoster('${m.id}',${idx})">✨ 发朋友圈</button>
-                  </div>
-                </div>
-              </div>`).join('')}
-          </div>` : '<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px;">老师上课时帮您拍的美照会自动回传到这里哦~</div>'}
-      </div>
-
-      <!-- 个人美照 + 文案朋友圈合成器 -->
-      <div class="card">
-        <div class="card-title"><span>✨ 朋友圈文案 & 大片合成</span></div>
-        <div class="form-group">
-          <button class="btn btn-black btn-sm" onclick="document.getElementById('momentPhotoIn').click()">📷 自己从相册选图</button>
-          <input type="file" id="momentPhotoIn" accept="image/*" style="display:none;" onchange="handleMomentPhoto(event)" />
-          ${sess.posterPhotoData ? `<span style="margin-left:8px;font-size:11px;color:var(--green);">✅ 已选中照片</span>` : ''}
-        </div>
-        <div class="form-group">
-          <select class="form-control" style="margin-bottom:6px;" onchange="sess.posterCaption=this.value;document.getElementById('customCap').value=this.value;">
-            ${MOMENT_CAPTIONS.map(c => `<option value="${c}" ${c===sess.posterCaption?'selected':''}>${c.slice(0,26)}...</option>`).join('')}
-          </select>
-          <textarea class="form-control" id="customCap" rows="2" oninput="sess.posterCaption=this.value">${sess.posterCaption}</textarea>
-        </div>
-        <button class="btn btn-red btn-block" onclick="generateMomentPoster('${m.id}')">✨ 一键生成红黑轻奢朋友圈海报</button>
-      </div>
-
-      <div class="card" style="background:linear-gradient(135deg,#2E2D2C,#1B1A19);color:#fff;border:none;">
-        <div style="font-size:15px;font-weight:700;margin-bottom:5px;">🤝 会员转介绍有礼</div>
-        <div style="font-size:12px;color:#EFE2DA;margin-bottom:8px;">邀请闺蜜报推荐码免费体验，开单赠 300 积分 + 1 节私教礼遇！</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.12);padding:8px 12px;border-radius:10px;">
-          <span>推荐码：<b style="color:#C80A0E;background:#fff;padding:2px 7px;border-radius:6px;">QXSL-${m.phone.slice(-4)}</b></span>
-          <button class="btn btn-red btn-sm" onclick="navigator.clipboard?.writeText('我在曲线森林练普拉提超有效果！报推荐码 QXSL-${m.phone.slice(-4)} 领免费体验课✨');showToast('✅ 推荐文案已复制')">复制邀请</button>
-        </div>
       </div>`;
   }
 
+  // ★ 积分与生日福利 + 兑换历史记录
   if (sess.tab === 'perks') {
-    const isBdayMonth = (new Date().getMonth() + 1) === m.birthdayMonth;
+    const bdayActive = isBirthdayMonth(m.birthday);
+    const pct100 = Math.min(100, Math.round(((m.totalClasses||0) / 100) * 100));
     return `
       <div class="editorial-hero" style="min-height:118px;">
         <img src="${MEDIA.space}" alt="曲线森林会员礼遇空间" />
@@ -2733,34 +3586,269 @@ function renderMemberEnd() {
           <div class="ed-kicker">QUXIANSENLIN · VIP PRIVILEGES</div>
           <div>
             <div class="ed-title">会员尊享积分与生日礼遇</div>
-            <div class="ed-sub">当前可用积分 <b style="color:#F3C4B8;font-size:15px;">${m.points} 分</b> · 消课 +50 分 / 转介绍 +300 分</div>
+            <div class="ed-sub">当前可用积分 <b style="color:#F3C4B8;font-size:16px;">${m.points||0} 分</b> · 核销上课 +${rules.classCheckin} / 转介绍到店 +${rules.referralVerified} / 满100节 +${rules.milestone100}</div>
           </div>
         </div>
       </div>
-      <div class="card" style="border-color:var(--gold);background:linear-gradient(135deg,#FFFDF8,#FBF3E7);">
-        <div class="card-title"><span>🎂 生日福利（${m.birthdayMonth}月寿星）</span></div>
-        <div style="font-size:12px;color:var(--gray);margin-bottom:10px;">生日月免费领：曲线森林定制伴手礼 + 筋膜刀主题体验 1 次！</div>
-        ${m.birthdayClaimed ? '<span class="badge b-green">✅ 本年度生日礼遇已领取</span>' : (isBdayMonth ? `<button class="btn btn-gold btn-block" onclick="claimBirthday('${m.id}')">🎁 立即领取生日礼遇</button>` : `<span class="badge b-gray">将于 ${m.birthdayMonth} 月自动开放</span>`)}
-      </div>
+
+      <!-- 满100节激励进度条 -->
       <div class="card">
-        <div class="card-title"><span>🎁 积分兑换</span></div>
-        ${[{ name: '筋膜刀舒缓体验 1 次', pts: 300 }, { name: '定制防滑袜 1 双', pts: 150 }, { name: '私教课 1 节', pts: 800 }].map(rw => `<div class="list-item"><div><b>${rw.name}</b><div style="font-size:12px;color:var(--red);font-weight:700;">${rw.pts} 积分</div></div><button class="btn ${m.points>=rw.pts?'btn-red':'btn-ghost'} btn-sm" onclick="redeemMemberPts('${m.id}','${rw.name}',${rw.pts})">兑换</button></div>`).join('')}
+        <div class="card-title" style="margin-bottom:6px;"><span>🏆 100 节里程碑激励</span><span class="badge ${m.milestone100Claimed?'b-green':'b-gold'}">${m.milestone100Claimed?'✅ 已获 +'+rules.milestone100+' 积分':`${m.totalClasses||0}/100 节`}</span></div>
+        <div class="bar-track" style="height:10px;"><div class="bar-fill" style="width:${pct100}%;"></div></div>
+        <div style="font-size:11px;color:var(--gray);margin-top:5px;">累计完成 100 节私教课自动触发 +${rules.milestone100} 会员积分奖励！</div>
+      </div>
+
+      <!-- 生日月自动日历判断 -->
+      <div class="card" style="border-color:var(--gold);background:linear-gradient(135deg,#FFFDF8,#FBF3E7);">
+        <div class="card-title"><span>🎂 生日专属福利（您的生日：${m.birthday||'未设置'}）</span></div>
+        <div style="font-size:12px;color:var(--gray);margin-bottom:10px;">系统自动匹配日历，生日当月自动激活！领取后凭兑换记录找门店客服兑付伴手礼 + 筋膜刀体验 1 次。</div>
+        ${m.birthdayClaimed ? '<span class="badge b-green">✅ 本年度生日礼遇已领取（凭下方兑换历史找客服兑付）</span>' : (bdayActive ? `<button class="btn btn-gold btn-block" onclick="claimBirthday('${m.id}')">🎁 立即领取生日礼遇（生成兑付凭据）</button>` : `<span class="badge b-gray">将于生日月（${(m.birthday||'').split('-')[0]||'—'}月）自动激活</span>`)}
+      </div>
+
+      <!-- 积分兑换（扣减积分并生成兑换订单写入历史） -->
+      <div class="card">
+        <div class="card-title"><span>🎁 积分兑换（兑换后自动生成凭据，找客服兑付）</span></div>
+        ${(db.redeemCatalog||[]).map(rw => `
+          <div class="list-item">
+            <div><b>${rw.name}</b><div style="font-size:11px;color:var(--gray);">${rw.desc||''}</div><div style="font-size:12px;color:var(--red);font-weight:700;margin-top:2px;">${rw.pts} 积分</div></div>
+            <button class="btn ${(m.points||0)>=rw.pts?'btn-red':'btn-ghost'} btn-sm" onclick="redeemMemberPts('${m.id}','${rw.name}',${rw.pts})">立即兑换</button>
+          </div>`).join('')}
+      </div>
+
+      <!-- 兑换历史（与老师积分样式一致） -->
+      <div class="card">
+        <div class="card-title"><span>📜 我的兑换历史（${(m.redeemHistory||[]).length}）</span></div>
+        ${(m.redeemHistory||[]).map(rd => `
+          <div class="list-item">
+            <div>
+              <span class="badge ${rd.status==='已兑付'?'b-green':'b-gold'}">${rd.status}</span> <b>${rd.item}</b>
+              <div style="font-size:11px;color:var(--gray);margin-top:2px;">单号 ${rd.id} · 消耗 ${rd.pts} 积分</div>
+            </div>
+            <span style="font-size:11px;color:var(--muted);">${rd.date}</span>
+          </div>`).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无兑换记录</div>'}
+      </div>
+
+      <!-- 积分明细流水 -->
+      <div class="card">
+        <div class="card-title"><span>⭐ 积分获取与变动明细</span></div>
+        ${(m.pointHistory||[]).map(h => `
+          <div class="list-item">
+            <div><span class="badge ${h.delta>0?'b-green':'b-red'}">${h.delta>0?'+'+h.delta:h.delta}分</span> <b>${h.reason}</b><div style="font-size:11px;color:var(--gray);">${h.note||''}</div></div>
+            <span style="font-size:11px;color:var(--muted);">${h.date}</span>
+          </div>`).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无积分变动</div>'}
       </div>`;
   }
 
-  const v = db.venues.find(x => x.id === m.venueId), t = db.teachers.find(x => x.id === m.teacherId);
+  // ★ 个人信息（归属品牌 + 专属老师 + 会员状态[体验/持卡] + 生日 + 电子合同）
+  const t = db.teachers.find(x => x.id === m.teacherId);
   const myOrders = db.orders.filter(o => o.phone === m.phone);
   return `
     <div class="card">
-      <div class="card-title"><span>👤 个人信息</span></div>
+      <div class="card-title"><span>👤 个人信息</span><span class="badge ${isTrial?'b-gold':'b-red'}">${m.memberType||'持卡会员'}</span></div>
       <div class="list-item"><span>姓名 / 手机号</span><b>${m.name} · ${m.phone}</b></div>
-      <div class="list-item"><span>常驻场馆</span><b>${v?.city||''} · 曲线森林${v?.name||''}</b></div>
-      <div class="list-item"><span>专属服务老师</span><b>${t?.name||'未分配'}老师</b></div>
+      <div class="list-item"><span>会员身份状态</span><b>${m.memberType||'持卡会员'}${myOrders.length?'（已签正式合同）':'（体验资格）'}</b></div>
+      <div class="list-item"><span>归属品牌（全国通练）</span><b>${m.brand||'曲线森林'}</b></div>
+      <div class="list-item"><span>专属服务老师</span><b>${t ? t.name + '老师' : '由门店安排'}</b></div>
+      <div class="list-item"><span>生日（自动触发福利）</span><b>🎂 ${m.birthday||'未设置'}</b></div>
+      <div class="list-item"><span>累计约课上课</span><b style="color:var(--red);">${m.totalClasses||0} 节</b></div>
     </div>
     <div class="card">
       <div class="card-title"><span>📜 我签署的法律电子合同（${myOrders.length}）</span></div>
-      ${myOrders.map(o => `<div class="list-item" onclick="openOrderDetailModal('${o.id}')" style="cursor:pointer;"><div><b>${o.productName}</b>（¥${o.totalAmount}）<div style="font-size:11px;color:var(--muted);">${o.payTime}</div></div><span class="badge b-red">查正式合同 ›</span></div>`).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无电子合同</div>'}
+      ${myOrders.map(o => `<div class="list-item" onclick="openOrderDetailModal('${o.id}')" style="cursor:pointer;"><div><b>${o.productName}</b>（¥${o.totalAmount}）<div style="font-size:11px;color:var(--muted);">${o.payTime}</div></div><span class="badge b-red">查正式合同 ›</span></div>`).join('') || '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">暂无正式购卡电子合同</div>'}
     </div>`;
+}
+
+// --- 品牌活动图文详情页 ---
+function openActivityDetailModal(aid) {
+  const act = db.activities.find(x => x.id === aid); if (!act) return;
+  openModal(`✨ ${act.title}`, `
+    <img src="${MEDIA[act.imgKey] || MEDIA.service}" style="width:100%;height:190px;object-fit:cover;border-radius:14px;margin-bottom:12px;" />
+    <div style="margin-bottom:8px;"><span class="badge b-red">${act.tag}</span> <b style="font-size:16px;margin-left:4px;">${act.title}</b></div>
+    <div style="font-size:13px;color:var(--black);line-height:1.8;background:var(--paper);padding:12px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;">
+      ${act.detail || act.desc}
+    </div>
+    ${(act.highlights||[]).length ? `
+      <div style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:5px;color:var(--red);">✦ 活动亮点</div>
+        ${act.highlights.map(h => `<div style="font-size:12px;color:var(--gray);padding:3px 0;">• ${h}</div>`).join('')}
+      </div>` : ''}
+    <button class="btn btn-red btn-block" onclick="closeModal('commonModal');showToast('✅ 已预约咨询，您的专属老师/门店管家将第一时间联系您！')">立即预约参与活动</button>
+  `);
+}
+
+// --- 🪞 AI 体态初评测算模块（居家对镜拍照 + 勾选日常困扰 → 生成体检报告式推荐）---
+let tempPosturePhoto = '';
+function openPostureEvalModal(mid) {
+  tempPosturePhoto = '';
+  const m = db.members.find(x => x.id === mid);
+  openModal('🪞 曲线森林 · AI 体态初评测算', `
+    <p style="font-size:12px;color:var(--gray);margin:0 0 10px;">在家对镜拍一张正面或侧面全身照，勾选您的体态诉求，3 秒生成《体态初评体检报告》并智能推荐最适合的体验课程（也可随时跳过，到店由老师线下评估）。</p>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button class="btn btn-red btn-sm" style="flex:1;" onclick="document.getElementById('posFileIn').click()">📷 拍照 / 上传对镜全身照</button>
+      <button class="btn btn-ghost btn-sm" onclick="tempPosturePhoto=MEDIA.coach;document.getElementById('posPrev').innerHTML='<img src='+MEDIA.coach+' style=max-height:150px;border-radius:10px; />'">⚡ 用体验样片测试</button>
+    </div>
+    <input type="file" id="posFileIn" accept="image/*" style="display:none;" onchange="const f=event.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{tempPosturePhoto=r.result;document.getElementById('posPrev').innerHTML='<img src='+r.result+' style=max-height:150px;border-radius:10px; />';};r.readAsDataURL(f);" />
+    <div id="posPrev" style="text-align:center;margin-bottom:10px;"><div style="font-size:11px;color:var(--muted);padding:14px;border:1px dashed var(--border);border-radius:10px;">照片仅用于本次初评测算</div></div>
+    <div class="form-group">
+      <label class="form-label">勾选您的重点关注项（可多选）：</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${['圆肩探颈 / 久坐僵硬','腰背发沉 / 核心乏力','假胯宽 / 下肢力线','产后腹部松弛调理','整体体态优雅挺拔'].map((tag,i) => `
+          <label style="font-size:11px;background:var(--paper);border:1px solid var(--border);padding:5px 9px;border-radius:999px;cursor:pointer;">
+            <input type="checkbox" class="posTagChk" value="${tag}" ${i<2?'checked':''} /> ${tag}
+          </label>`).join('')}
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn btn-ghost" onclick="closeModal('commonModal')">先跳过</button>
+      <button class="btn btn-red btn-block" onclick="submitPostureEval('${m.id}')">✨ 立即生成 AI 体态初评报告</button>
+    </div>
+  `);
+}
+function submitPostureEval(mid) {
+  const m = db.members.find(x => x.id === mid);
+  const picks = [...document.querySelectorAll('.posTagChk:checked')].map(c => c.value);
+  if (!picks.length) return showToast('请至少勾选 1 个体态关注项');
+  const needsFascia = picks.some(p => p.includes('僵硬') || p.includes('发沉'));
+  const score = 78 + (picks.length <= 2 ? 6 : 2);
+  m.postureEval = {
+    date: TODAY_STR,
+    score,
+    focus: picks,
+    recommendedCourse: needsFascia ? '筋膜刀体验 + 1V1 核心床私教体验（先松后塑）' : '1V1 大器械核心床私教体验（科学体态塑形）',
+    metrics: [
+      { name: '肩颈舒展度', val: needsFascia ? 72 : 84 },
+      { name: '核心控制力', val: 76 },
+      { name: '骨盆与脊柱中立位', val: 81 }
+    ],
+    summary: needsFascia
+      ? '初评提示上背部及肩颈筋膜存在一定紧绷感，建议先通过 45 分钟温和筋膜刀深层舒缓释压，再衔接 1V1 核心床建立深层稳定力量。'
+      : '整体线条基础良好，重点提升深层腹横肌激活与下肢力线延展，坚持每周 2~3 次核心床私教即可明显感受到挺拔轻盈变化。',
+    photo: tempPosturePhoto || MEDIA.coach
+  };
+  saveDB(); closeModal('commonModal'); render();
+  showToast('✨ AI 体态初评报告已生成！');
+}
+function renderPostureResultCard(m) {
+  const pe = m.postureEval; if (!pe) return '';
+  return `
+    <div class="card" style="border:1.5px solid var(--gold);background:linear-gradient(180deg,#FFFDF9,#FBF4EC);">
+      <div class="card-title"><span>🪞 我的 AI 体态初评报告（${pe.date}）</span><span class="badge b-red">综合 ${pe.score} 分</span></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+        <img src="${pe.photo}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--border);flex-shrink:0;" />
+        <div style="flex:1;font-size:12px;">
+          <div style="color:var(--red-dark);font-weight:700;margin-bottom:4px;">推荐体验：${pe.recommendedCourse}</div>
+          <div style="color:var(--gray);font-size:11px;line-height:1.5;">${pe.summary}</div>
+        </div>
+      </div>
+      ${pe.metrics.map(mt => `
+        <div class="bar-row" style="margin-bottom:6px;">
+          <div class="bar-head"><span>${mt.name}</span><b>${mt.val}/100</b></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${mt.val}%;background:var(--gold);"></div></div>
+        </div>`).join('')}
+      <div style="text-align:right;margin-top:6px;"><button class="btn btn-ghost btn-sm" onclick="openPostureEvalModal('${m.id}')">重新测算</button></div>
+    </div>`;
+}
+
+// --- 🎁 独立「新人注册 & 24小时体验课领取页」（支持好友链接直达绑定 + 被动问朋友要邀请码）---
+function openTrialRegisterModal(prefillCode = '', inviterName = '') {
+  openModal('🎁 曲线森林 · 24h 体验课领取与新人注册', `
+    <div class="editorial-hero" style="min-height:105px;margin-bottom:10px;">
+      <img src="${MEDIA.service}" alt="体验课" />
+      <div class="editorial-hero-ov" style="min-height:105px;">
+        <div class="ed-kicker">24-HOUR EXCLUSIVE TRIAL PASS</div>
+        <div>
+          <div class="ed-title">免费领取 1 节 1V1 大器械普拉提体验课</div>
+          <div class="ed-sub">${inviterName ? `来自好友「${inviterName}」的专属邀请 · 已自动绑定推荐关系` : '询问身边曲线森林会员朋友要邀请码，即可免费领取体验资格（每人限领 1 次）'}</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">您的姓名 *</label><input class="form-control" id="trName" placeholder="真实姓名" /></div>
+      <div class="form-group"><label class="form-label">您的手机号 *</label><input class="form-control" id="trPhone" placeholder="11位手机号（限领1次）" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">好友邀请码（例：QXSL-6621）</label><input class="form-control" id="trCode" value="${prefillCode}" placeholder="问会员朋友要邀请码" /></div>
+      <div class="form-group"><label class="form-label">生日（月-日，领生日礼）</label><input class="form-control" id="trBday" value="06-18" placeholder="MM-DD" /></div>
+    </div>
+    <div style="font-size:11px;color:var(--gray);background:var(--mist);padding:8px 10px;border-radius:10px;margin-bottom:10px;line-height:1.6;">
+      • 领取后生成 <b>24 小时有效体验卡</b>（过期可请朋友重发）；<br/>
+      • <b>防薅羊毛机制</b>：好友推荐积分将在您<b>实际到店完成体验核销</b>后自动发放给推荐人。
+    </div>
+    <button class="btn btn-red btn-block" style="padding:11px;" onclick="submitTrialRegister()">✅ 确定领取 1 节体验课并注册进入</button>
+  `);
+}
+function submitTrialRegister() {
+  const name = document.getElementById('trName').value.trim(), phone = document.getElementById('trPhone').value.trim();
+  const code = document.getElementById('trCode').value.trim().toUpperCase(), bday = document.getElementById('trBday').value.trim() || '01-01';
+  if (!name || !phone) return showToast('请填写姓名和手机号');
+  if (db.members.some(m => m.phone === phone)) return showToast('该手机号已领取/注册过，每人限领 1 次体验课哦！');
+
+  // 匹配推荐人（邀请码末4位对应老会员手机号尾号）
+  let refMember = null;
+  if (code) {
+    const tail = code.replace(/[^0-9]/g, '').slice(-4);
+    if (tail.length === 4) refMember = db.members.find(m => m.phone.endsWith(tail));
+  }
+  const assignedTeacherId = refMember?.teacherId || db.teachers[0]?.id || 't1';
+  const newM = {
+    id: uid('m'), name, phone, pwd: '123456', brand: refMember?.brand || '曲线森林',
+    teacherId: assignedTeacherId, memberType: '体验会员', status: 'active', lastVisitDaysAgo: 0,
+    birthday: bday, birthdayClaimed: false, points: 0, monthBookings: 0, totalClasses: 0, milestone100Claimed: false,
+    referredBy: refMember ? refMember.id : null, referralRewarded: false,
+    trialCard: {
+      active: true, title: '1V1 大器械普拉提专属体验卡', sessions: 1,
+      fromName: refMember ? refMember.name : '自主注册体验',
+      inviteCode: code || '自主领券', claimedAt: TODAY_STR, expiresAt: ADD_DAYS(1) + ' 23:59', used: false
+    },
+    postureEval: null, pointHistory: [], redeemHistory: [], photos: [], reports: [], classRecords: []
+  };
+  db.members.unshift(newM);
+  saveDB(); closeModal('commonModal');
+  // 直接以新注册的体验会员身份登录，直观体验首屏「我的体验卡」与「AI体态初评」
+  sess.loggedIn = true; sess.isSuperRoot = false; sess.end = 'member'; sess.role = '体验会员'; sess.userId = newM.id; sess.tab = 'results';
+  document.getElementById('appShell').classList.remove('wide-mode');
+  render();
+  showToast(refMember ? `🎉 领取成功！已绑定好友「${refMember.name}」，到店核销后好友自动得积分！（默认密码123456）` : '🎉 体验卡领取成功！可先做 AI 体态初评哦（默认密码123456）');
+}
+
+// --- 瑞幸式转介绍裂变海报一键生成 ---
+function generateReferralPoster(mid) {
+  const m = db.members.find(x => x.id === mid);
+  const code = `QXSL-${m.phone.slice(-4)}`;
+  const cv = document.getElementById('posterCanvas'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const paint = (logoImg, heroImg) => {
+    ctx.fillStyle = '#1B1A19'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#C80A0E'; ctx.fillRect(0, 0, W, 12);
+    if (logoImg) { const lh = 62, lw = lh * (logoImg.width / logoImg.height); ctx.drawImage(logoImg, W/2 - lw/2, 26, lw, lh); }
+    ctx.save(); roundRect(ctx, 36, 108, W - 72, 330, 18); ctx.clip();
+    if (heroImg) {
+      const sc = Math.max((W - 72)/heroImg.width, 330/heroImg.height);
+      ctx.drawImage(heroImg, 36 + ((W-72)-heroImg.width*sc)/2, 108 + (330-heroImg.height*sc)/2, heroImg.width*sc, heroImg.height*sc);
+    }
+    ctx.restore();
+    ctx.fillStyle = '#EFE2DA'; roundRect(ctx, 36, 462, W - 72, 362, 20); ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#C80A0E'; ctx.font = '800 22px "Microsoft YaHei", sans-serif';
+    ctx.fillText(`好友「${m.name}」送你 1 节免费体验课`, W/2, 514);
+    ctx.fillStyle = '#2E2D2C'; ctx.font = '800 32px "Microsoft YaHei", sans-serif';
+    ctx.fillText('1V1 大器械普拉提', W/2, 562);
+    ctx.fillStyle = '#C80A0E'; roundRect(ctx, 130, 594, W - 260, 68, 14); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 30px "Microsoft YaHei", sans-serif';
+    ctx.fillText(`邀请码：${code}`, W/2, 639);
+    ctx.fillStyle = '#595857'; ctx.font = '500 18px "Microsoft YaHei", sans-serif';
+    ctx.fillText('24小时内注册填写上方邀请码 · 免费领 1 节专属体验课', W/2, 710);
+    ctx.fillText('全国曲线森林门店通练 · 支持居家 AI 体态初评', W/2, 746);
+    ctx.fillStyle = '#96070A'; ctx.font = '700 16px "Microsoft YaHei", sans-serif';
+    ctx.fillText('曲线森林 QUXIANSENLIN · 遇见更美的曲线', W/2, 796);
+
+    sess.posterCaption = `我在曲线森林练普拉提超爱这个氛围！送闺蜜 1 节免费 1V1 大器械体验课✨ 注册填我的专属邀请码【${code}】24小时内有效，一起来雕琢优雅体态吧❤️`;
+    document.getElementById('posterCaptionPreview').textContent = sess.posterCaption;
+    document.getElementById('posterModal').classList.add('show');
+  };
+  const lg = new Image(), hi = new Image();
+  lg.onload = () => { hi.onload = () => paint(lg, hi); hi.onerror = () => paint(lg, null); hi.src = MEDIA.service; };
+  lg.onerror = () => paint(null, null);
+  lg.src = LOGO_DARK;
 }
 
 function downloadRawPhoto(mid, idx) {
@@ -2773,8 +3861,25 @@ function useTeacherPhotoForPoster(mid, idx) {
   sess.posterPhotoData = ph.dataUrl;
   generateMomentPoster(mid);
 }
-function claimBirthday(mid) { const m = db.members.find(x=>x.id===mid); m.birthdayClaimed=true; m.points+=100; saveDB(); render(); showToast('🎂 生日礼遇已领取 +100积分！'); }
-function redeemMemberPts(mid, name, pts) { const m = db.members.find(x=>x.id===mid); if(m.points<pts) return showToast('积分不足'); if(!confirm(`消耗 ${pts} 分兑换「${name}」？`))return; m.points-=pts; saveDB(); render(); showToast('🎉 兑换成功！'); }
+function claimBirthday(mid) {
+  const m = db.members.find(x=>x.id===mid);
+  m.birthdayClaimed = true;
+  if (!m.redeemHistory) m.redeemHistory = [];
+  m.redeemHistory.unshift({ id: 'BD' + Date.now().toString().slice(-5), date: TODAY_STR, item: '🎂 生日专属礼遇（伴手礼+筋膜刀体验1次）', pts: 0, status: '待客服兑付' });
+  saveDB(); render(); showToast('🎂 生日礼遇已领取！已生成凭据，请联系门店客服兑付！');
+}
+function redeemMemberPts(mid, name, pts) {
+  const m = db.members.find(x=>x.id===mid);
+  if ((m.points||0) < pts) return showToast(`积分不足（当前 ${m.points||0} 分，需 ${pts} 分）`);
+  if (!confirm(`确认消耗 ${pts} 积分兑换「${name}」？（兑换后生成凭据，找客服兑付）`)) return;
+  m.points -= pts;
+  const rid = 'RD' + Date.now().toString().slice(-6);
+  if (!m.redeemHistory) m.redeemHistory = [];
+  m.redeemHistory.unshift({ id: rid, date: TODAY_STR, item: name, pts, status: '待客服兑付' });
+  if (!m.pointHistory) m.pointHistory = [];
+  m.pointHistory.unshift({ date: TODAY_STR, delta: -pts, reason: '🎁 积分兑换', note: `${name}（单号 ${rid}）` });
+  saveDB(); render(); showToast(`🎉 兑换成功！单号 ${rid} 已写入兑换历史，找客服即可兑付！`);
+}
 function handleMomentPhoto(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ sess.posterPhotoData=r.result; render(); showToast('✅ 个人美照已加载'); }; r.readAsDataURL(f); }
 
 function generateMomentPoster(mid) {
